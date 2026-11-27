@@ -6,6 +6,12 @@
 - Upgraded web dashboard engine to version 10.2.161.
 - Passed all automated headless Chrome test suites.
 
+## [1.1.45] - 2026-11-27
+- Fixed Win32 shutdown hook resolving root window handle properly.
+- Prioritized shutdown parameters so Discord updates before reboot exit.
+- Added shutdown hook logging and live SendMessageW verification test.
+- Upgraded BDC Central Command suite to version 1.1.45.
+
 ## [1.1.44] - 2026-11-27
 - Added Windows reboot hook marking Theater Box Office offline.
 - Auto-disables ticket buttons instantly when server restarts or shuts down.
