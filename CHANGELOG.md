@@ -6,6 +6,17 @@
 - Upgraded web dashboard engine to version 10.2.161.
 - Passed all automated headless Chrome test suites.
 
+## [1.1.44] - 2026-11-27
+- Added Windows reboot hook marking Theater Box Office offline.
+- Auto-disables ticket buttons instantly when server restarts or shuts down.
+- Upgraded BDC Central Command suite to version 1.1.44.
+
+## [1.90.15] - 2026-11-27
+- Added live online/offline Box Office status to theater schedule.
+- Auto-disables Discord ticket buttons during server reboots or maintenance.
+- Fixed Node v20 WebSocket fallback so ticket interactions respond.
+- Added cloud dead-man's switch detecting hard server crashes automatically.
+
 ## [1.1.42] - 2026-11-17
 - Added atomic Windows mutex preventing duplicate Central Command windows.
 - Fixed daemon restart script race condition with Watchdog service.
