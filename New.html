@@ -2183,8 +2183,11 @@
             computeAndRenderGatekeeper();
         });
 
-        wosDb.ref("users").once("value", s => {
+        wosDb.ref("users").once("value").then(s => {
             rawWosUsers = s.val();
+            computeAndRenderGatekeeper();
+        }).catch(err => {
+            rawWosUsers = null;
             computeAndRenderGatekeeper();
         });
 
@@ -3109,90 +3112,360 @@
         }
         
         // Cinema Box State Machine
+        const THEATER_LAUNCH_DATE = new Date(2025, 2, 4); // March 4, 2025 (yields 1 yr, 6 mos, 2 days on Sep 6, 2026)
+
+        function calculateTheaterDaysOpen(startDate = THEATER_LAUNCH_DATE, now = new Date()) {
+            let years = now.getFullYear() - startDate.getFullYear();
+            let months = now.getMonth() - startDate.getMonth();
+            let days = now.getDate() - startDate.getDate();
+            if (days < 0) {
+                months--;
+                const prevMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+                days += prevMonth.getDate();
+            }
+            if (months < 0) {
+                years--;
+                months += 12;
+            }
+            const parts = [];
+            if (years > 0) parts.push(`${years} yr${years !== 1 ? 's' : ''}`);
+            if (months > 0) parts.push(`${months} mo${months !== 1 ? 's' : ''}`);
+            parts.push(`${days} day${days !== 1 ? 's' : ''}`);
+            return parts.join(', ');
+        }
+        window.calculateTheaterDaysOpen = calculateTheaterDaysOpen;
+
+        function normalizeTheaterTitle(t) {
+            return String(t || '').replace(/^[🎬🎥📽️🍿✨▶\s]+/, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        }
+
+        function isTheaterTvItem(item) {
+            if (!item || typeof item !== 'object') return false;
+            const mt = String(item.mediaType || item.type || '').toLowerCase().trim();
+            if (mt === 'tv' || mt === 'show' || mt === 'series') return true;
+            if (mt === 'movie' || mt === 'film') return false;
+            const title = String(item.title || '');
+            const genre = String(item.genre || item.genres || '');
+            return (
+                /\bs\d+\s*e\d+\b/i.test(title) ||
+                /^ahs:/i.test(title) ||
+                /\bseason\s*\d+/i.test(title) ||
+                /\b(tv\s*show|television\s*series|tv\s*series|miniseries)\b/i.test(genre)
+            );
+        }
+
         const THEATER_STATE = {
             moviesCount: 0,
-            daysOpen: "0",
+            daysOpen: calculateTheaterDaysOpen(),
             tvCount: 0,
             nowPlaying: "No Movie Playing",
             showEndTime: null,
-            nextTitle: "Masters of the Universe",
+            nextTitle: "No Movie Scheduled",
             nextTime: null,
-            targetShowDate: null
+            targetShowDate: null,
+            upcomingRsvp: undefined,
+            schedule: [],
+            officialSchedule: [],
+            rsvpSchedule: [],
+            publishedMonths: {},
+            lastTheaterSyncRaw: null,
+            rawSyncMoviesCount: 0,
+            rawSyncTvCount: 0,
+            archiveMovieCount: 0,
+            archiveTvCount: 0,
+            archiveMovieNorms: new Set(),
+            archiveLatestDateMs: 0,
+            archiveLoaded: false
         };
+        window.THEATER_STATE = THEATER_STATE;
 
-        function processTheaterSync(m, source) {
-            if (!m) return;
-            
-            // Dedicated theaterDb is authoritative for live movie/TV counts & days open
-            if (source === 'theaterDb' || THEATER_STATE.moviesCount === 0) {
-                if (m.moviesCount !== undefined || m.movieCount !== undefined) {
-                    THEATER_STATE.moviesCount = m.moviesCount || m.movieCount || 0;
-                }
-                if (m.daysOpen !== undefined && m.daysOpen !== null) {
-                    THEATER_STATE.daysOpen = m.daysOpen || "0";
-                }
-                if (m.tvCount !== undefined || m.showCount !== undefined) {
-                    THEATER_STATE.tvCount = m.tvCount || m.showCount || 0;
-                }
-                document.getElementById('m-count').innerText = fNum(THEATER_STATE.moviesCount);
-                document.getElementById('m-open').innerText = THEATER_STATE.daysOpen;
-                document.getElementById('tv-count').innerText = fNum(THEATER_STATE.tvCount);
-            }
-            
-            // RSVPs can arrive from Central Command via sDb or directly via theaterDb
-            if (m.rsvpCount !== undefined) {
-                document.getElementById('m-rsvp').innerText = fNum(m.rsvpCount);
-            } else if (m.discordRsvp !== undefined) {
-                document.getElementById('m-rsvp').innerText = fNum(m.discordRsvp);
+        function recomputeTheaterCounts() {
+            const nowMs = Date.now();
+            let unarchivedConcludedCount = 0;
+
+            if (THEATER_STATE.archiveLoaded && Array.isArray(THEATER_STATE.officialSchedule)) {
+                THEATER_STATE.officialSchedule.forEach(it => {
+                    if (!it || !it.title || isTheaterTvItem(it)) return;
+                    const st = String(it.status || '').toUpperCase();
+                    if (st === 'POSTPONED' || st === 'RESCHEDULED') return;
+                    const endMs = Number(it.endMs) || 0;
+                    if (!(endMs > 0 && endMs < nowMs)) return;
+                    if (THEATER_STATE.archiveLatestDateMs > 0 && endMs <= THEATER_STATE.archiveLatestDateMs) return;
+                    const norm = normalizeTheaterTitle(it.title);
+                    if (!norm) return;
+                    if (!THEATER_STATE.archiveMovieNorms.has(norm)) unarchivedConcludedCount++;
+                });
             }
 
-            const now = new Date();
-            const nowMs = now.getTime();
+            const computedMovies = THEATER_STATE.archiveLoaded
+                ? (THEATER_STATE.archiveMovieCount + unarchivedConcludedCount)
+                : 0;
 
-            // 1. Authoritative Cinema Schedule Resolution (check officialSchedule first, then cinema, then schedule)
-            let scheduleLive = null;
-            let scheduleNext = null;
-            const schedList = (Array.isArray(m.officialSchedule) && m.officialSchedule.length > 0)
+            const rawSyncM = Number(THEATER_STATE.rawSyncMoviesCount) || 0;
+            const saneSyncMoviesCount = (
+                rawSyncM >= 100 &&
+                (!THEATER_STATE.archiveLoaded || rawSyncM >= THEATER_STATE.archiveMovieCount)
+            ) ? rawSyncM : 0;
+
+            const finalMovies = Math.max(computedMovies, saneSyncMoviesCount) || 404;
+            const finalTv = Math.max(THEATER_STATE.archiveTvCount || 0, Number(THEATER_STATE.rawSyncTvCount) || 0) || 37;
+
+            THEATER_STATE.moviesCount = finalMovies;
+            THEATER_STATE.tvCount = finalTv;
+            THEATER_STATE.daysOpen = calculateTheaterDaysOpen();
+
+            const mCountEl = document.getElementById('m-count');
+            const mOpenEl = document.getElementById('m-open');
+            const tvCountEl = document.getElementById('tv-count');
+            if (mCountEl) mCountEl.innerText = fNum(finalMovies);
+            if (mOpenEl) mOpenEl.innerText = THEATER_STATE.daysOpen;
+            if (tvCountEl) tvCountEl.innerText = fNum(finalTv);
+        }
+
+        function ingestTheaterArchive(list) {
+            if (!Array.isArray(list)) return;
+            let movieCnt = 0;
+            let tvCnt = 0;
+            let latestEndMs = 0;
+            const norms = new Set();
+
+            list.forEach(item => {
+                if (!item || !item.title) return;
+                if (String(item.source || 'past').toLowerCase() === 'request') return;
+                if (isTheaterTvItem(item)) {
+                    tvCnt++;
+                } else {
+                    movieCnt++;
+                    const norm = normalizeTheaterTitle(item.title);
+                    if (norm) norms.add(norm);
+                }
+                const dStr = String(item.watchDate || item.date || '').trim();
+                if (dStr) {
+                    let y = 0, mo = 0, d = 0;
+                    const mdy = dStr.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
+                    const ymd = dStr.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+                    if (mdy) {
+                        mo = parseInt(mdy[1], 10);
+                        d = parseInt(mdy[2], 10);
+                        y = parseInt(mdy[3], 10);
+                        if (y < 100) y += 2000;
+                    } else if (ymd) {
+                        y = parseInt(ymd[1], 10);
+                        mo = parseInt(ymd[2], 10);
+                        d = parseInt(ymd[3], 10);
+                    }
+                    if (y > 2000 && mo >= 1 && mo <= 12 && d >= 1 && d <= 31) {
+                        const endOfDayMs = new Date(y, mo - 1, d, 23, 59, 59, 999).getTime();
+                        if (endOfDayMs > latestEndMs) latestEndMs = endOfDayMs;
+                    }
+                }
+            });
+
+            THEATER_STATE.archiveMovieCount = movieCnt;
+            THEATER_STATE.archiveTvCount = tvCnt;
+            THEATER_STATE.archiveMovieNorms = norms;
+            THEATER_STATE.archiveLatestDateMs = latestEndMs;
+            THEATER_STATE.archiveLoaded = true;
+            recomputeTheaterCounts();
+        }
+        window.ingestTheaterArchive = ingestTheaterArchive;
+
+        function buildMergedTheaterSchedule(m) {
+            const baseList = (Array.isArray(m.officialSchedule) && m.officialSchedule.length > 0)
                 ? m.officialSchedule
                 : ((m.cinema && Array.isArray(m.cinema.schedule) && m.cinema.schedule.length > 0)
                     ? m.cinema.schedule
                     : (Array.isArray(m.schedule) ? m.schedule : []));
 
-            if (schedList.length > 0) {
-                for (let i = 0; i < schedList.length; i++) {
-                    const item = schedList[i];
-                    if (!item) continue;
-                    const isLive = (item.status && item.status.includes('LIVE')) || 
-                                   (item.startMs && item.endMs && nowMs >= item.startMs && nowMs <= item.endMs);
-                    if (isLive && !scheduleLive) {
-                        scheduleLive = item;
-                        scheduleNext = schedList[i + 1] || null;
-                        break;
-                    } else if (item.startMs && item.startMs > nowMs && !scheduleNext) {
-                        scheduleNext = item;
+            const sp = (m.seasonPlanner && typeof m.seasonPlanner === 'object') ? m.seasonPlanner : {};
+            const moviesByDate = (sp.moviesByDate && typeof sp.moviesByDate === 'object') ? sp.moviesByDate : {};
+            const deletedDates = (sp.deletedDates && typeof sp.deletedDates === 'object') ? sp.deletedDates : {};
+
+            const getItemDateKey = (it) => {
+                if (it && it.dateKey && /^\d{4}-\d{2}-\d{2}$/.test(String(it.dateKey))) return String(it.dateKey);
+                if (it && it.startMs && Number(it.startMs) > 0) {
+                    const dt = new Date(Number(it.startMs));
+                    const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' }).format(dt);
+                    if (/^\d{4}-\d{2}-\d{2}$/.test(parts)) return parts;
+                }
+                return '';
+            };
+
+            const parseClockTime = (dateKey, timeStr, fallbackHour) => {
+                if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return 0;
+                const [y, mo, d] = dateKey.split('-').map(Number);
+                let hr = fallbackHour, min = 0;
+                const tm = String(timeStr || '').trim().match(/^(\d{1,2})(?::(\d{2}))?\s*(AM|PM)?$/i);
+                if (tm) {
+                    hr = parseInt(tm[1], 10);
+                    min = tm[2] ? parseInt(tm[2], 10) : 0;
+                    const mer = tm[3] ? tm[3].toUpperCase() : '';
+                    if (mer === 'PM' && hr < 12) hr += 12;
+                    if (mer === 'AM' && hr === 12) hr = 0;
+                }
+                return new Date(y, mo - 1, d, hr, min, 0, 0).getTime();
+            };
+
+            const byDate = {};
+            const unkeyed = [];
+
+            baseList.forEach(item => {
+                if (!item || !item.title) return;
+                const st = String(item.status || '').toUpperCase();
+                if (item.rescheduled || st === 'POSTPONED' || st === 'RESCHEDULED') return;
+                const dk = getItemDateKey(item);
+                if (dk && deletedDates[dk] && !moviesByDate[dk]) return;
+                if (dk) byDate[dk] = Object.assign({}, item, { dateKey: dk });
+                else unkeyed.push(item);
+            });
+
+            Object.keys(moviesByDate).forEach(dk => {
+                const vm = moviesByDate[dk];
+                if (!vm || !vm.title) return;
+                const vst = String(vm.status || '').toUpperCase();
+                if (vm.rescheduled || vst === 'POSTPONED' || vst === 'RESCHEDULED') return;
+                const existing = byDate[dk] || {};
+                const startTime = vm.startTime || vm.time || existing.startTime || existing.time || '7:00 PM';
+                const endTime = vm.endTime || existing.endTime || '9:00 PM';
+                let startMs = Number(vm.startMs) || Number(existing.startMs) || parseClockTime(dk, startTime, 19);
+                let endMs = Number(vm.endMs) || Number(existing.endMs) || parseClockTime(dk, endTime, 21);
+                if (endMs && startMs && endMs <= startMs) endMs = startMs + (2 * 3600000);
+                byDate[dk] = Object.assign({}, existing, vm, {
+                    dateKey: dk,
+                    startTime,
+                    endTime,
+                    startMs,
+                    endMs
+                });
+            });
+
+            return Object.keys(byDate)
+                .map(dk => byDate[dk])
+                .concat(unkeyed)
+                .sort((a, b) => (Number(a.startMs) || 0) - (Number(b.startMs) || 0));
+        }
+
+        function processTheaterSync(m, source) {
+            if (!m) return;
+
+            if (source === 'theaterDb') {
+                THEATER_STATE.lastTheaterSyncRaw = m;
+                if (m.publishedMonths && typeof m.publishedMonths === 'object') {
+                    THEATER_STATE.publishedMonths = m.publishedMonths;
+                }
+                if (m.moviesCount !== undefined || m.movieCount !== undefined) {
+                    THEATER_STATE.rawSyncMoviesCount = Number(m.moviesCount || m.movieCount || 0);
+                }
+                if (m.tvCount !== undefined || m.showCount !== undefined) {
+                    THEATER_STATE.rawSyncTvCount = Number(m.tvCount || m.showCount || 0);
+                }
+                const merged = buildMergedTheaterSchedule(m);
+                if (merged.length > 0) {
+                    THEATER_STATE.officialSchedule = merged;
+                    THEATER_STATE.schedule = merged;
+                }
+                recomputeTheaterCounts();
+            } else {
+                if (Array.isArray(m.schedule) && m.schedule.length > 0) {
+                    THEATER_STATE.rsvpSchedule = m.schedule;
+                    if (THEATER_STATE.officialSchedule.length === 0) {
+                        THEATER_STATE.schedule = m.schedule;
                     }
+                }
+                if (THEATER_STATE.rawSyncMoviesCount < 100 && (m.moviesCount !== undefined || m.movieCount !== undefined)) {
+                    THEATER_STATE.rawSyncMoviesCount = Number(m.moviesCount || m.movieCount || 0);
+                }
+                if (!THEATER_STATE.rawSyncTvCount && (m.tvCount !== undefined || m.showCount !== undefined)) {
+                    THEATER_STATE.rawSyncTvCount = Number(m.tvCount || m.showCount || 0);
+                }
+                recomputeTheaterCounts();
+            }
+
+            const now = new Date();
+            const nowMs = now.getTime();
+            const cleanTitle = (t) => (t && typeof t === 'string') ? t.replace(/^[🎬🎥📽️🍿▶\s]+/, '').trim() : (t || '');
+
+            // 1. Authoritative Cinema Schedule Resolution with strict self-healing conclusion & publish checks
+            const schedList = (THEATER_STATE.officialSchedule.length > 0)
+                ? THEATER_STATE.officialSchedule
+                : (Array.isArray(m.schedule) ? m.schedule : []);
+
+            const isItemPostponed = (it) => {
+                if (!it) return true;
+                const st = String(it.status || '').toUpperCase();
+                return Boolean(it.rescheduled || st === 'POSTPONED' || st === 'RESCHEDULED');
+            };
+
+            const isItemConcluded = (it) => {
+                if (!it) return true;
+                const st = String(it.status || '').toUpperCase();
+                if (st === 'CONCLUDED') return true;
+                const endMs = Number(it.endMs) || 0;
+                const startMs = Number(it.startMs) || 0;
+                if (endMs > 0 && nowMs >= endMs) return true;
+                if (startMs > 0 && nowMs >= startMs + (4 * 3600000)) return true;
+                return false;
+            };
+
+            const isItemMonthPublished = (it) => {
+                const pub = THEATER_STATE.publishedMonths || {};
+                let ym = '';
+                if (it.dateKey && /^\d{4}-\d{2}/.test(String(it.dateKey))) {
+                    ym = String(it.dateKey).slice(0, 7);
+                } else if (it.startMs && Number(it.startMs) > 0) {
+                    ym = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit' }).format(new Date(Number(it.startMs))).slice(0, 7);
+                }
+                if (ym && Object.prototype.hasOwnProperty.call(pub, ym) && pub[ym] === false) {
+                    return false;
+                }
+                return true;
+            };
+
+            let scheduleLive = null;
+            for (let i = 0; i < schedList.length; i++) {
+                const item = schedList[i];
+                if (isItemPostponed(item) || isItemConcluded(item)) continue;
+                const startMs = Number(item.startMs) || 0;
+                const endMs = Number(item.endMs) || (startMs ? startMs + (105 * 60000) : 0);
+                if (startMs > 0 && nowMs >= startMs && nowMs < endMs) {
+                    scheduleLive = item;
+                    break;
                 }
             }
 
-            // Clean title utility (strip leading emojis like 🎬, 🍿, ▶ for clean typography)
-            const cleanTitle = (t) => (t && typeof t === 'string') ? t.replace(/^[🎬🍿▶\s]+/, '').trim() : (t || '');
+            const upcomingCandidates = schedList
+                .filter(item => {
+                    if (isItemPostponed(item) || isItemConcluded(item)) return false;
+                    if (item === scheduleLive) return false;
+                    if (!isItemMonthPublished(item)) return false;
+                    const startMs = Number(item.startMs) || 0;
+                    return startMs > nowMs;
+                })
+                .sort((a, b) => (Number(a.startMs) || 0) - (Number(b.startMs) || 0));
+
+            const scheduleNext = upcomingCandidates[0] || null;
 
             let liveMovie = "";
             let liveEnd = null;
             if (scheduleLive) {
                 liveMovie = cleanTitle(scheduleLive.title);
-                liveEnd = scheduleLive.endMs;
-            } else if (m.nowPlaying && !m.nowPlaying.toLowerCase().includes("no movie playing") && !m.nowPlaying.toLowerCase().includes("idle")) {
+                liveEnd = Number(scheduleLive.endMs) || (Number(scheduleLive.startMs) + 105 * 60000);
+            } else if (
+                m.nowPlaying &&
+                !m.nowPlaying.toLowerCase().includes("no movie playing") &&
+                !m.nowPlaying.toLowerCase().includes("idle") &&
+                Number(m.endMs || m.showEndTime || 0) > nowMs
+            ) {
                 liveMovie = cleanTitle(m.nowPlaying);
-                liveEnd = m.showEndTime || m.endMs || null;
+                liveEnd = Number(m.endMs || m.showEndTime);
             }
 
+            const liveClean = cleanTitle(liveMovie);
             let nextMovie = "";
             let nextShowDate = null;
-            const ccNext = cleanTitle(m.nextTitle);
-            const liveClean = cleanTitle(liveMovie);
 
-            // Candidate A: Central Command / Discord next candidate
+            // Candidate A: Top-level / Central Command nextTitle
+            const ccNext = cleanTitle(m.nextTitle);
             let ccNextTitle = (ccNext && !ccNext.toLowerCase().includes("no movie scheduled") && ccNext.toLowerCase() !== liveClean.toLowerCase()) ? ccNext : "";
             let ccNextDate = null;
             if (ccNextTitle) {
@@ -3200,33 +3473,29 @@
                     ccNextDate = new Date(Number(m.nextStartMs));
                 } else if (m.nextTime && m.nextTime !== "TBD" && !m.nextTime.includes("None")) {
                     let d = new Date(m.nextTime);
-                    if (!isNaN(d.getTime())) {
+                    if (!isNaN(d.getTime()) && d.getTime() > nowMs) {
                         ccNextDate = d;
                     } else {
                         let relSecs = parseToSeconds(m.nextTime);
                         if (relSecs > 0) {
                             ccNextDate = new Date(now.getTime() + (relSecs * 1000));
-                        } else {
-                            let clean = m.nextTime.includes("202") ? m.nextTime : m.nextTime + ", 2026";
-                            let parsed = new Date(clean);
-                            if (!isNaN(parsed.getTime())) ccNextDate = parsed;
                         }
                     }
                 }
             }
 
-            // Candidate B: Brian's Theater Official Schedule candidate
+            // Candidate B: Brian's Theater authoritative sorted schedule
             let schedNextTitle = (scheduleNext && scheduleNext.title && cleanTitle(scheduleNext.title).toLowerCase() !== liveClean.toLowerCase()) ? cleanTitle(scheduleNext.title) : "";
-            let schedNextDate = (scheduleNext && scheduleNext.startMs && scheduleNext.startMs > nowMs) ? new Date(scheduleNext.startMs) : null;
+            let schedNextDate = (scheduleNext && scheduleNext.startMs && Number(scheduleNext.startMs) > nowMs) ? new Date(Number(scheduleNext.startMs)) : null;
 
-            // Reconcile candidates by earliest valid start time to guarantee title & countdown synchronization
+            // Always pick earliest valid future screening
             if (schedNextTitle && schedNextDate && ccNextTitle && ccNextDate) {
-                if (schedNextDate.getTime() < ccNextDate.getTime() - (60 * 60 * 1000)) {
-                    nextMovie = schedNextTitle;
-                    nextShowDate = schedNextDate;
-                } else {
+                if (ccNextDate.getTime() < schedNextDate.getTime() - 60000) {
                     nextMovie = ccNextTitle;
                     nextShowDate = ccNextDate;
+                } else {
+                    nextMovie = schedNextTitle;
+                    nextShowDate = schedNextDate;
                 }
             } else if (schedNextTitle && schedNextDate) {
                 nextMovie = schedNextTitle;
@@ -3245,30 +3514,66 @@
                 nextShowDate = null;
             }
 
-            if (!nextShowDate || isNaN(nextShowDate.getTime())) {
-                nextShowDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 19, 0, 0);
-                if (now >= new Date(now.getFullYear(), now.getMonth(), now.getDate(), 20, 56, 0)) {
-                    nextShowDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 19, 0, 0);
-                }
-            }
-
             THEATER_STATE.nowPlaying = liveMovie || "No Movie Playing";
             THEATER_STATE.showEndTime = liveEnd;
             THEATER_STATE.nextTitle = nextMovie;
             THEATER_STATE.targetShowDate = nextShowDate;
-            THEATER_STATE.nextTime = m.nextTime || (nextShowDate ? nextShowDate.getTime() : null);
+            THEATER_STATE.nextTime = nextShowDate ? nextShowDate.getTime() : (m.nextTime || null);
+
+            // Dynamic per-movie RSVP resolution across officialSchedule, rsvpSchedule, and m.schedule
+            const resolveUpcomingRsvp = (movieTitle, candidateItem) => {
+                if (candidateItem && candidateItem.rsvpCount !== undefined && !isNaN(Number(candidateItem.rsvpCount))) {
+                    return Number(candidateItem.rsvpCount);
+                }
+                const targetNorm = normalizeTheaterTitle(movieTitle);
+                const combinedLists = [
+                    ...(Array.isArray(THEATER_STATE.rsvpSchedule) ? THEATER_STATE.rsvpSchedule : []),
+                    ...(Array.isArray(THEATER_STATE.officialSchedule) ? THEATER_STATE.officialSchedule : []),
+                    ...(Array.isArray(m.schedule) ? m.schedule : [])
+                ];
+                if (targetNorm && combinedLists.length > 0) {
+                    const match = combinedLists.find(it => {
+                        if (!it || !it.title) return false;
+                        const itNorm = normalizeTheaterTitle(it.title);
+                        return itNorm && (itNorm === targetNorm || itNorm.includes(targetNorm) || targetNorm.includes(itNorm));
+                    });
+                    if (match && match.rsvpCount !== undefined && !isNaN(Number(match.rsvpCount))) {
+                        return Number(match.rsvpCount);
+                    }
+                }
+                if (m.rsvpCount !== undefined && !isNaN(Number(m.rsvpCount))) {
+                    return Number(m.rsvpCount);
+                }
+                if (m.discordRsvp !== undefined && !isNaN(Number(m.discordRsvp))) {
+                    return Number(m.discordRsvp);
+                }
+                return 0;
+            };
+
+            THEATER_STATE.upcomingRsvp = resolveUpcomingRsvp(nextMovie, scheduleNext);
+            const rsvpEl = document.getElementById('m-rsvp');
+            if (rsvpEl && THEATER_STATE.upcomingRsvp !== undefined) {
+                rsvpEl.innerText = fNum(THEATER_STATE.upcomingRsvp);
+            }
 
             renderTheaterHeartbeat();
         }
+        window.processTheaterSync = processTheaterSync;
 
         // Live Real-Time Theater Listeners:
-        // 1. Primary: Dedicated Brian's Theater Database (moviesCount, tvCount, daysOpen, live theater schedule)
+        // 1. Primary: Dedicated Brian's Theater Database (schedule, seasonPlanner, publishedMonths, counts)
         theaterDb.ref('theaterSync').on('value', (snapshot) => {
             const m = snapshot.val();
             if (m) processTheaterSync(m, 'theaterDb');
         });
 
-        // 2. Auxiliary: Livecounters Database (Central Command Discord RSVPs and bridge events)
+        // 2. One-Time Archive Fetch: Official screened movies & TV shows catalog (bandwidth-safe .once())
+        theaterDb.ref('theaterArchive/pastMovies').once('value').then((snap) => {
+            const list = snap.val();
+            if (Array.isArray(list)) ingestTheaterArchive(list);
+        }).catch(() => {});
+
+        // 3. Auxiliary: Livecounters Database (Central Command Discord RSVPs and bridge events)
         sDb.ref('theaterSync').on('value', (snapshot) => {
             const m = snapshot.val();
             if (m) processTheaterSync(m, 'sDb');
@@ -3281,7 +3586,13 @@
             const nextTitleEl = document.getElementById('m-next');
             const nextTimeEl = document.getElementById('m-time');
             const todayLabelEl = document.getElementById('m-today-label');
+            const openEl = document.getElementById('m-open');
             if (!nowTitleEl || !nowTimeEl || !nextTitleEl || !nextTimeEl) return;
+
+            if (openEl) {
+                const liveOpenStr = calculateTheaterDaysOpen(THEATER_LAUNCH_DATE, now);
+                if (openEl.innerText !== liveOpenStr) openEl.innerText = liveOpenStr;
+            }
 
             // Check if nowPlaying is set to an active movie
             let isIdle = !THEATER_STATE.nowPlaying || THEATER_STATE.nowPlaying.toLowerCase().includes("no movie playing");
@@ -3333,6 +3644,26 @@
             // 2. Render Up Next & Countdown Ticker
             nextTitleEl.innerText = displayNextTitle;
 
+            // 3. Keep Upcoming Movie Attendance / RSVP count synchronized with active Up Next feature
+            const rsvpEl = document.getElementById('m-rsvp');
+            if (rsvpEl) {
+                let currentRsvp = THEATER_STATE.upcomingRsvp;
+                if (displayNextTitle && displayNextTitle !== THEATER_STATE.nextTitle && THEATER_STATE.schedule && THEATER_STATE.schedule.length > 0) {
+                    const dispClean = normalizeTheaterTitle(displayNextTitle);
+                    const match = THEATER_STATE.schedule.find(it => {
+                        if (!it || !it.title) return false;
+                        const itClean = normalizeTheaterTitle(it.title);
+                        return itClean && (itClean === dispClean || itClean.includes(dispClean) || dispClean.includes(itClean));
+                    });
+                    if (match && match.rsvpCount !== undefined && !isNaN(Number(match.rsvpCount))) {
+                        currentRsvp = Number(match.rsvpCount);
+                    }
+                }
+                if (currentRsvp !== undefined) {
+                    rsvpEl.innerText = fNum(currentRsvp);
+                }
+            }
+
             if (displayTargetShow) {
                 const secsLeft = Math.floor((displayTargetShow - now) / 1000);
                 if (secsLeft <= 0) {
@@ -3362,7 +3693,9 @@
                         nextTimeEl.innerText = output;
                     } else {
                         if (todayLabelEl) todayLabelEl.style.display = "none";
-                        const calendarDays = Math.ceil(secsLeft / 86400);
+                        const nowMid = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+                        const targetMid = new Date(displayTargetShow.getFullYear(), displayTargetShow.getMonth(), displayTargetShow.getDate()).getTime();
+                        const calendarDays = Math.max(1, Math.round((targetMid - nowMid) / 86400000));
                         nextTimeEl.innerText = `In: ${calendarDays} Day${calendarDays !== 1 ? 's' : ''}`;
                     }
                 }
@@ -3371,6 +3704,7 @@
                 nextTimeEl.innerText = isIdle ? "--" : "Scheduled Soon";
             }
         }
+        window.renderTheaterHeartbeat = renderTheaterHeartbeat;
         setInterval(renderTheaterHeartbeat, 1000);
         renderTheaterHeartbeat();
 
@@ -3589,7 +3923,7 @@
             }
         }
 
-        const CURRENT_APP_VERSION = 'v10.2.161';
+        const CURRENT_APP_VERSION = 'v10.2.162';
         window.CURRENT_APP_VERSION = CURRENT_APP_VERSION;
         let isDeployingLive = false;
         let pendingRemoteVersion = null;

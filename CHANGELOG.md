@@ -1,3 +1,12 @@
+## [10.2.162] - 2026-12-01
+- Fixed stale live status hiding next scheduled theater movie.
+- Merged Season Planner slate and published months cleanly.
+- Replaced corrupted 36 movie count using official archive records.
+- Calculated live theater open duration dynamically from launch date.
+- Fixed next movie day countdown rounding for upcoming screenings.
+- Upgraded web dashboard engine to version 10.2.162.
+- Passed all automated headless Chrome test suites.
+
 ## [10.2.161] - 2026-11-20
 - Added policy distinguishing bot cooldowns from true server crashes.
 - Replaced offline banner with live amber cooldown countdown timer.
@@ -5,6 +14,15 @@
 - Synced Bot Operations Radar with parked cooldown server status.
 - Upgraded web dashboard engine to version 10.2.161.
 - Passed all automated headless Chrome test suites.
+
+## [1.1.46] - 2026-11-27
+- Fixed #bot-status config IDs so master status flips properly.
+- Added live pinned status cards to Sorting Hat and Ticket Desk.
+- Parallelized all Discord status updates for instant reboot sync.
+
+## [1.90.16] - 2026-11-27
+- Removed redundant dropdown from Theater schedule marquee message.
+- Kept single clean Tickets button row with Box Office status.
 
 ## [1.1.45] - 2026-11-27
 - Fixed Win32 shutdown hook resolving root window handle properly.
