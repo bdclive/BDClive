@@ -1,7 +1,15 @@
+## [10.3.0] - 2026-12-03
+- Rolled web dashboard suite cleanly to version 10.3.0.
+- Applied strict .99 patch rollover versioning policy.
+- Synchronized cache keys, previews, and version registry metadata.
+- Passed all automated headless Chrome verification suites.
+
 ## [1.1.47] - 2026-12-03
 - Built Google Tasks Engine directly inside Central Command GUI.
 - Added dark Google Tasks Studio panel with quota countdown.
 - Removed standalone Tasks daemon and black console windows.
+- Auto-greys Sorting Hat Quiz button during server restarts.
+- Re-enables Sorting Hat Quiz button upon server recovery.
 - Upgraded BDC Central Command suite to version 1.1.47.
 
 ## [10.2.164] - 2026-12-03

@@ -1,38 +1,36 @@
-# Task: Integrate Brian's Theater Manager Bot Daemon in BDC Central Command (v1.1.25)
+# Task List: BDC Central Command & Theater Updates
 
-## 1. Pre-Change Backup & Retention
-- [x] Clean house and enforce strict 2-backup retention (`backups/`)
-- [x] Create pre-v1.1.25 project backup archive (`BDC_Central_Command_backup_20260920_080951.zip`)
+- [x] Build & deploy 24/7 Watchdog Daemon (`bdc_watchdog_daemon.py`) to `BDC-CC`
+- [x] Add pause-flag fail-safe check to `Start_Watchdog_Silent.vbs`
+- [x] Restrict Auto Gift Codes to active sync token accounts only
+- [x] Display eligible vs. skipped gift code counts on dashboard & matrix
+- [x] Remodel Central Command header into 2-row layout with dedicated Nav Bar
+- [x] Lock Brian's Theater Schedule (`theater_manager.mjs`) to current month only (`eventKey === currentKey`)
+- [x] Consolidate `🚀 Apps ▾` into cascading per-app submenus and remove all nav/settings duplicates
+- [x] Re-organize 4 Dashboard Hubs cleanly (`Social`, `Whiteout Survival`, `Theater/GTA/Hogwarts`, `Core System`)
+- [x] Run Tkinter GUI verification test and sync updated files to `BDC-CC`
+- [x] Bump BDC Central Command to `v1.1.39`, execute Clean House across all nodes, and rebuild transfer zip
+- [x] Add game section dividers (`Brian's Theater`, `GTA / Los Santos`, `Hogwarts`) inside Hub 3 card and bump to `v1.1.40`
 
-## 2. Theater Manager Bundle Verification
-- [x] Verify `theater_manager.mjs`, `render_theater_marquee.mjs`, `theater_marquee_template.html`, and `assets`
-- [x] Ensure dual-path resolution in root and `theater_manager/` subfolder
+# Task List: BDC Live Web Dashboard v10.3.0 Rollover
 
-## 3. Central Command Engine & GUI Upgrade (v1.1.25)
-- [x] Create `BDC_Central_Command_GUI_v1.1.25.pyw` from `v1.1.24.pyw`
-- [x] Initialize `self.theater_process = None` and `self.theater_log_f = None` in `__init__`
-- [x] Call `self.start_theater_service()` right after `self.start_api_service()` in `__init__`
-- [x] Call `self.stop_theater_service()` right after `self.stop_api_service()` in `full_exit()`
-- [x] Add lifecycle methods: `start_theater_service()`, `stop_theater_service()`, `restart_theater_service()`, `sync_theater_now()`
-- [x] Add menu command `🎬 Restart Theater Manager Bot` to `m_settings`
-- [x] Add menu command `🎬 Sync Brian's Theater Now` to `m_apps`
-- [x] Bump version from `1.1.24` to `1.1.25` across headers, titles, User-Agents, logs, and tray icon
+- [x] Audit repository for active `10.2.164` references and inspect existing uncommitted changes
+- [x] Create formal implementation plan and initialize v10.3.0 rollover checklist
+- [x] Clean house in `backups/` (strict 2-backup retention) and create pre-change project backup
+- [x] Add strict `.99` patch/minor rollover rule under `## Automatic Versioning & Deployments` in `GEMINI.md`
+- [x] Update active version strings/cache keys to `10.3.0` in `index.html`, `demo-bento.html`, `New.html`, and `sw.js`
+- [x] Update `VERSION.json` (`version`, `lastUpdated`, prepended `latestChanges`) and prepend App Store style `CHANGELOG.md` entry (<= 10 words/bullet)
+- [x] Run `scripts/verify_version_sync.mjs` and real headless Chrome (`puppeteer-core`) verification across `index.html`, `demo-bento.html`, and `New.html` (`375px`, `768px`, `1280px`)
+- [x] Verify clean process/server shutdown, confirm uncommitted changes preserved (no commit/push), and close all tasks
 
-## 4. Clean House Protocol & Remote Server Deployment
-- [x] Deploy `BDC_Central_Command_GUI_v1.1.25.pyw` and updated files to `\\DESKTOP-1CC6J72\Users\Brian\OneDrive\Desktop\BDC Central Command`
-- [x] Purge superseded `v1.1.24` pyw files across local and network paths
-- [x] Purge stale bytecode `__pycache__` across local and network paths
-- [x] Synchronize desktop shortcuts (`BDC Central Command.lnk` and `BDC Ticket Alert Communicator.lnk`)
-- [x] Rebuild and sync `BDC_Central_Command_Transfer_Package.zip` in `Downloads`
+# Task List: Finalize, Verify, Backup & Push BDC Live v10.3.0
 
-## 5. Pre-Delivery Verification & Testing Protocol
-- [x] Programmatically test Theater Manager Bot daemon start, logging to `theater_service.log`, and PID tracking
-- [x] Programmatically test on-demand sync execution (`sync_theater_now()`)
-- [x] Programmatically test daemon stop and graceful process termination
-- [x] Programmatically test Central Command GUI instantiation and widget rendering (0 exceptions)
-- [x] Terminate all test background tasks and processes (0 remaining)
-
-## 6. Documentation, App Store Changelog & Git Commit
-- [x] Update `CHANGELOG.md` with App Store style bullets (strictly <= 10 words each, no IDs)
-- [x] Bump `VERSION.json` (`bdc_central_command_desktop: 1.1.25`)
-- [x] Git commit and push with `v1.1.25 : ...` and `Mini Summary:`
+- [x] Inspect `git status`, `git diff`, `CHANGELOG.md`, `GEMINI.md`, `VERSION.json`, HTML/SW files, and `backups/`
+- [x] Create formal `implementation_plan.md` and initialize live `task.md` checklist
+- [x] Merge duplicate `[1.1.47]` sections in `CHANGELOG.md` with App Store bullets (`<= 10` words) while keeping `[10.3.0]` and preserved notes
+- [x] Update `GEMINI.md` to reference `\\BDC-CC` exclusively (never retired `\\DESKTOP-1CC6J72`) and keep `.99` rollover cap rule
+- [x] Update `scripts/test_v10_3_0_rollover.mjs` assertions for merged `CHANGELOG.md` and `\\BDC-CC` `GEMINI.md` rules
+- [x] Clean house (verify zero stray temp scripts/logs/`__pycache__`) and enforce strict 2-backup retention in `backups/`
+- [x] Run `scripts/verify_version_sync.mjs` and headless Chrome (`puppeteer-core`) pre-delivery verification across `index.html`, `demo-bento.html`, and `New.html` (`375px`, `768px`, `1280px`)
+- [x] Verify clean server/browser/process shutdown (zero lingering background processes)
+- [x] Mark all tasks complete, commit with `v10.3.0 : Rolled BDC Live to 10.3.0 and added .99 rollover rule` + `Mini Summary:`, push to `origin main`, and confirm clean `git status`
