@@ -1,3 +1,9 @@
+## [1.1.47] - 2026-12-03
+- Built Google Tasks Engine directly inside Central Command GUI.
+- Added dark Google Tasks Studio panel with quota countdown.
+- Removed standalone Tasks daemon and black console windows.
+- Upgraded BDC Central Command suite to version 1.1.47.
+
 ## [10.2.164] - 2026-12-03
 - Restored top MultiTimer board in Option A Bento preview.
 - Upgraded web dashboard suite to version 10.2.164.

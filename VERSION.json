@@ -1,8 +1,8 @@
 {
   "name": "BDC Ecosystem Master Version Registry",
-  "lastUpdated": "2026-12-03T16:17:00-08:00",
+  "lastUpdated": "2026-12-03T16:58:00-08:00",
   "components": {
-    "bdc_central_command_desktop": "1.1.45",
+    "bdc_central_command_desktop": "1.1.47",
     "daemons": {
       "folder": "Daemons/",
       "watchdog": "Daemons/bdc_watchdog_daemon.py",
