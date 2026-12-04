@@ -3,15 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BDC LIVE v10.3.0</title>
+    <title>BDC LIVE v10.3.1</title>
     <meta name="description" content="Centralized real-time telemetry, operational statistics, and live streaming dashboard for Brian Diva Cox.">
     <!-- Open Graph & Social Preview Meta Tags -->
     <meta property="og:type" content="website">
-    <meta property="og:title" content="BDC LIVE v10.3.0">
+    <meta property="og:title" content="BDC LIVE v10.3.1">
     <meta property="og:description" content="Real-time statistics, streaming telemetry, theater sync, and central command control plane.">
     <meta property="og:image" content="./bdclive_banner.jpg">
     <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:title" content="BDC LIVE v10.3.0">
+    <meta property="twitter:title" content="BDC LIVE v10.3.1">
     <meta property="twitter:description" content="Real-time statistics, streaming telemetry, theater sync, and multi-platform command center.">
     <meta property="twitter:image" content="./bdclive_banner.jpg">
     <!-- PWA Manifest & Mobile Web App Meta Tags -->
@@ -1373,7 +1373,7 @@
                 <div style="display: flex; align-items: center; gap: 12px;">
                     <i class="fa-solid fa-ticket" style="font-size: 24px; color: #ff7b00;"></i>
                     <div>
-                        <h3 style="margin: 0; color: #ffffff; font-size: 18px; font-weight: 800; letter-spacing: 0.5px;">Ticket Alerts System — Support Desk <span style="font-family: monospace; font-size: 12px; color: var(--accent-cyan); background: #1f293d; padding: 2px 7px; border-radius: 6px; border: 1px solid #303e5c;">v10.3.0</span></h3>
+                        <h3 style="margin: 0; color: #ffffff; font-size: 18px; font-weight: 800; letter-spacing: 0.5px;">Ticket Alerts System — Support Desk <span style="font-family: monospace; font-size: 12px; color: var(--accent-cyan); background: #1f293d; padding: 2px 7px; border-radius: 6px; border: 1px solid #303e5c;">v10.3.1</span></h3>
                         <span style="font-size: 12px; color: #8b949e;">Whiteout Survival & Central Command • Live Audio & Push Alerts</span>
                     </div>
                 </div>
@@ -4311,6 +4311,8 @@
             nextTime: null,
             targetShowDate: null,
             upcomingRsvp: undefined,
+            sDbNextTitle: '',
+            sDbRsvpCount: null,
             schedule: [],
             officialSchedule: [],
             rsvpSchedule: [],
@@ -4515,6 +4517,10 @@
                 recomputeTheaterCounts();
             } else {
                 // sDb is auxiliary (RSVPs and short 7-day Discord mirror); never overwrite authoritative officialSchedule
+                THEATER_STATE.sDbNextTitle = m.nextTitle || '';
+                THEATER_STATE.sDbRsvpCount = (m.rsvpCount !== undefined && !isNaN(Number(m.rsvpCount)))
+                    ? Number(m.rsvpCount)
+                    : ((m.discordRsvp !== undefined && !isNaN(Number(m.discordRsvp))) ? Number(m.discordRsvp) : null);
                 if (Array.isArray(m.schedule) && m.schedule.length > 0) {
                     THEATER_STATE.rsvpSchedule = m.schedule;
                     if (THEATER_STATE.officialSchedule.length === 0) {
@@ -4671,30 +4677,51 @@
 
             // Dynamic per-movie RSVP resolution across officialSchedule, rsvpSchedule, and m.schedule
             const resolveUpcomingRsvp = (movieTitle, candidateItem) => {
-                if (candidateItem && candidateItem.rsvpCount !== undefined && !isNaN(Number(candidateItem.rsvpCount))) {
-                    return Number(candidateItem.rsvpCount);
-                }
                 const targetNorm = normalizeTheaterTitle(movieTitle);
+                const titlesMatch = (a, b) => {
+                    const na = normalizeTheaterTitle(a);
+                    const nb = normalizeTheaterTitle(b);
+                    return Boolean(na && nb && (na === nb || na.includes(nb) || nb.includes(na)));
+                };
+
+                let schedRsvp = null;
+                if (candidateItem && candidateItem.rsvpCount !== undefined && !isNaN(Number(candidateItem.rsvpCount))) {
+                    schedRsvp = Number(candidateItem.rsvpCount);
+                }
                 const combinedLists = [
                     ...(Array.isArray(THEATER_STATE.rsvpSchedule) ? THEATER_STATE.rsvpSchedule : []),
                     ...(Array.isArray(THEATER_STATE.officialSchedule) ? THEATER_STATE.officialSchedule : []),
                     ...(Array.isArray(m.schedule) ? m.schedule : [])
                 ];
                 if (targetNorm && combinedLists.length > 0) {
-                    const match = combinedLists.find(it => {
-                        if (!it || !it.title) return false;
-                        const itNorm = normalizeTheaterTitle(it.title);
-                        return itNorm && (itNorm === targetNorm || itNorm.includes(targetNorm) || targetNorm.includes(itNorm));
-                    });
-                    if (match && match.rsvpCount !== undefined && !isNaN(Number(match.rsvpCount))) {
-                        return Number(match.rsvpCount);
+                    for (const it of combinedLists) {
+                        if (!it || !it.title || !titlesMatch(it.title, movieTitle)) continue;
+                        if (it.rsvpCount !== undefined && !isNaN(Number(it.rsvpCount))) {
+                            const val = Number(it.rsvpCount);
+                            schedRsvp = (schedRsvp === null) ? val : Math.max(schedRsvp, val);
+                        }
                     }
                 }
-                if (m.rsvpCount !== undefined && !isNaN(Number(m.rsvpCount))) {
-                    return Number(m.rsvpCount);
+
+                const topRsvp = (m.rsvpCount !== undefined && !isNaN(Number(m.rsvpCount)))
+                    ? Number(m.rsvpCount)
+                    : ((m.discordRsvp !== undefined && !isNaN(Number(m.discordRsvp))) ? Number(m.discordRsvp) : null);
+
+                // When m.nextTitle matches movieTitle, never let a stale 0 in schedule entries override live m.rsvpCount
+                if (topRsvp !== null && m.nextTitle && titlesMatch(m.nextTitle, movieTitle)) {
+                    return Math.max(schedRsvp !== null ? schedRsvp : 0, topRsvp);
                 }
-                if (m.discordRsvp !== undefined && !isNaN(Number(m.discordRsvp))) {
-                    return Number(m.discordRsvp);
+                if (schedRsvp !== null) {
+                    if (schedRsvp === 0 && THEATER_STATE.sDbRsvpCount !== null && THEATER_STATE.sDbNextTitle && titlesMatch(THEATER_STATE.sDbNextTitle, movieTitle)) {
+                        return Math.max(schedRsvp, THEATER_STATE.sDbRsvpCount);
+                    }
+                    return schedRsvp;
+                }
+                if (topRsvp !== null) {
+                    return topRsvp;
+                }
+                if (THEATER_STATE.sDbRsvpCount !== null && THEATER_STATE.sDbNextTitle && titlesMatch(THEATER_STATE.sDbNextTitle, movieTitle)) {
+                    return THEATER_STATE.sDbRsvpCount;
                 }
                 return 0;
             };
@@ -5072,7 +5099,7 @@
             }
         }
 
-        const CURRENT_APP_VERSION = 'v10.3.0';
+        const CURRENT_APP_VERSION = 'v10.3.1';
         window.CURRENT_APP_VERSION = CURRENT_APP_VERSION;
         let isDeployingLive = false;
         let pendingRemoteVersion = null;

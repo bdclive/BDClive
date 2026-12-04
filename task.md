@@ -34,3 +34,16 @@
 - [x] Run `scripts/verify_version_sync.mjs` and headless Chrome (`puppeteer-core`) pre-delivery verification across `index.html`, `demo-bento.html`, and `New.html` (`375px`, `768px`, `1280px`)
 - [x] Verify clean server/browser/process shutdown (zero lingering background processes)
 - [x] Mark all tasks complete, commit with `v10.3.0 : Rolled BDC Live to 10.3.0 and added .99 rollover rule` + `Mini Summary:`, push to `origin main`, and confirm clean `git status`
+
+# Task List: Fix BDC Live & Central Command Theater RSVP Counter Bug (v1.1.48 / v10.3.1)
+
+- [x] Inspect root causes in Central Command (`v1.1.47`) and BDC Live (`index.html`, `New.html`, `demo-bento.html`)
+- [x] Create formal `implementation_plan.md` and initialize `task.md`
+- [x] Clean house and maintain strictly <= 2 backups before editing (local & `\\BDC-CC`)
+- [x] Fix Central Command RSVP calculation (`sync_rsvp`, `off_next` override, `sync_schedule`) and bump to `v1.1.48`
+- [x] Fix BDC Live `resolveUpcomingRsvp()` in `index.html` (and parity in `New.html` / `demo-bento.html`) and bump to `v10.3.1`
+- [x] Update `VERSION.json`, `sw.js`, `BDC_Central_Command/CHANGELOG.md`, and root `CHANGELOG.md` (App Store style <= 10 words/bullet)
+- [x] Run automated Python verification suite for Central Command `v1.1.48` (`active_ev + upcoming_ev + 🎟️ reaction` + GUI/engine checks)
+- [x] Run `scripts/verify_version_sync.mjs` and automated headless Chrome (`puppeteer-core`) tests across `index.html`, `demo-bento.html`, and `New.html` (`375px`, `768px`, `1280px`)
+- [x] Execute full Central Command Clean House Protocol across local and `\\BDC-CC` (and rebuild `\\BDC-CC\Users\Brian\Downloads\BDC_Central_Command_Transfer_Package.zip`, never touching `\\DESKTOP-1CC6J72`)
+- [x] Close all background processes/servers, commit with `v10.3.1 : ...` + `Mini Summary:`, push to `origin main`, and check `\\BDC-CC` restart status

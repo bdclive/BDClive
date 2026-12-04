@@ -1,3 +1,15 @@
+## [10.3.1] - 2026-12-03
+- Fixed live Theater RSVP count during active movie screenings.
+- Prevented stale zero schedule entries from hiding live RSVPs.
+- Upgraded web dashboard suite cleanly to version 10.3.1.
+- Passed all automated headless Chrome verification test suites.
+
+## [1.1.48] - 2026-12-03
+- Preserved Discord ticket emoji RSVPs while another movie plays.
+- Synced combined RSVP counts across official schedule overrides.
+- Included combined target event RSVPs inside live schedule items.
+- Upgraded BDC Central Command suite to version 1.1.48.
+
 ## [10.3.0] - 2026-12-03
 - Rolled web dashboard suite cleanly to version 10.3.0.
 - Applied strict .99 patch rollover versioning policy.

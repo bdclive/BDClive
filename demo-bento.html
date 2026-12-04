@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BDC LIVE v10.3.0 — Option A Bento Preview</title>
+    <title>BDC LIVE v10.3.1 — Option A Bento Preview</title>
     <meta name="description" content="Option A Asymmetric Bento Telemetry Grid preview featuring live Social Matrix token monitoring and real-time BDC Live telemetry.">
     <meta name="theme-color" content="#070a10">
     <link rel="icon" type="image/svg+xml" href="./icon-192.svg">
@@ -702,7 +702,7 @@
                     <i class="fa-solid fa-layer-group" style="color: var(--accent-cyan);"></i>
                     <span>BDC LIVE</span>
                 </h1>
-                <span class="pill pill-version">v10.3.0</span>
+                <span class="pill pill-version">v10.3.1</span>
                 <span class="pill pill-preview">OPTION A PREVIEW • SOCIAL MATRIX</span>
             </div>
             <div class="topbar-actions">
@@ -1513,10 +1513,22 @@
             if (future[0]) {
                 document.getElementById('m-next').innerText = future[0].title;
                 document.getElementById('m-time').innerText = new Date(Number(future[0].startMs)).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-                if (future[0].rsvpCount !== undefined) document.getElementById('m-rsvp').innerText = fNum(future[0].rsvpCount);
+                const normTitle = (t) => String(t || '').replace(/^[🎬🎥📽️🍿✨▶\s]+/, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+                const fNorm = normTitle(future[0].title);
+                const mNorm = normTitle(m.nextTitle);
+                const schedRsvp = (future[0].rsvpCount !== undefined && !isNaN(Number(future[0].rsvpCount))) ? Number(future[0].rsvpCount) : null;
+                const topRsvp = (m.rsvpCount !== undefined && !isNaN(Number(m.rsvpCount))) ? Number(m.rsvpCount) : null;
+                if (topRsvp !== null && fNorm && mNorm && (fNorm === mNorm || fNorm.includes(mNorm) || mNorm.includes(fNorm))) {
+                    document.getElementById('m-rsvp').innerText = fNum(Math.max(schedRsvp !== null ? schedRsvp : 0, topRsvp));
+                } else if (schedRsvp !== null) {
+                    document.getElementById('m-rsvp').innerText = fNum(schedRsvp);
+                } else if (topRsvp !== null) {
+                    document.getElementById('m-rsvp').innerText = fNum(topRsvp);
+                }
             } else if (m.nextTitle) {
                 document.getElementById('m-next').innerText = m.nextTitle;
                 document.getElementById('m-time').innerText = m.nextTime || '--';
+                if (m.rsvpCount !== undefined) document.getElementById('m-rsvp').innerText = fNum(m.rsvpCount);
             }
             if (!archiveMovies && m.moviesCount) document.getElementById('m-count').innerText = fNum(m.moviesCount);
             if (!archiveTv && m.tvCount) document.getElementById('tv-count').innerText = fNum(m.tvCount);
