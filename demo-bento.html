@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BDC LIVE v10.2.163 — Option A Bento Preview</title>
+    <title>BDC LIVE v10.2.164 — Option A Bento Preview</title>
     <meta name="description" content="Option A Asymmetric Bento Telemetry Grid preview featuring live Social Matrix token monitoring and real-time BDC Live telemetry.">
     <meta name="theme-color" content="#070a10">
     <link rel="icon" type="image/svg+xml" href="./icon-192.svg">
@@ -154,6 +154,29 @@
         .nav-btn:hover {
             border-color: var(--accent-cyan);
             background: rgba(0, 210, 255, 0.14);
+        }
+
+        /* Top MultiTimer Stage (Production Parity) */
+        .timer-stage {
+            width: 100%;
+            max-width: 100%;
+            height: 145px;
+            border-radius: 14px;
+            border: 1px solid rgba(145, 70, 255, 0.25);
+            overflow: hidden;
+            background: #000000;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(145, 70, 255, 0.12);
+        }
+
+        .timer-stage iframe {
+            width: 100%;
+            height: 350px;
+            border: none;
+            position: absolute;
+            top: -145px;
+            left: 0;
+            border-radius: 14px;
         }
 
         /* Compact Live Ecosystem Strip */
@@ -679,7 +702,7 @@
                     <i class="fa-solid fa-layer-group" style="color: var(--accent-cyan);"></i>
                     <span>BDC LIVE</span>
                 </h1>
-                <span class="pill pill-version">v10.2.163</span>
+                <span class="pill pill-version">v10.2.164</span>
                 <span class="pill pill-preview">OPTION A PREVIEW • SOCIAL MATRIX</span>
             </div>
             <div class="topbar-actions">
@@ -693,6 +716,11 @@
                 </a>
             </div>
         </header>
+
+        <!-- Top MultiTimer Board -->
+        <section class="timer-stage" aria-label="Live Timers">
+            <iframe id="bento-timer-iframe" src="https://board.multitimer.net/view/?q=6z0n8w08m0" sandbox="allow-scripts allow-same-origin allow-forms" loading="lazy" title="BDC Live MultiTimer Board"></iframe>
+        </section>
 
         <!-- Compact Ecosystem Counters -->
         <section class="kpi-strip" aria-label="Primary Ecosystem Counters">
