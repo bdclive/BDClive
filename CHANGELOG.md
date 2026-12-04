@@ -1,3 +1,11 @@
+## [10.2.163] - 2026-12-03
+- Fixed Google Tasks quota limits across daemon and dashboards.
+- Added Tasks daemon cache, mutex, and midnight backoff.
+- Fixed Firebase bandwidth 401 errors with public read rules.
+- Added standalone Option A Bento preview with Social Matrix.
+- Upgraded web dashboard suite to version 10.2.163.
+- Passed all automated headless Chrome verification suites.
+
 ## [10.2.162] - 2026-12-01
 - Fixed stale live status hiding next scheduled theater movie.
 - Merged Season Planner slate and published months cleanly.

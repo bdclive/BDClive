@@ -1,9 +1,10 @@
 // LiveCounters PWA Service Worker
-const CACHE_NAME = 'livecounters-cache-v10.2.162';
+const CACHE_NAME = 'livecounters-cache-v10.2.163';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './New.html',
+  './demo-bento.html',
   './manifest.json',
   './icon-192.svg',
   './icon-512.svg'

@@ -1,6 +1,6 @@
 {
   "name": "BDC Ecosystem Master Version Registry",
-  "lastUpdated": "2026-12-01T02:34:00-08:00",
+  "lastUpdated": "2026-12-03T16:08:00-08:00",
   "components": {
     "bdc_central_command_desktop": "1.1.45",
     "daemons": {
@@ -16,9 +16,10 @@
       "cliFile": "Threads_Bridge/threads_bridge_cli_v1.0.59_(terminal).py"
     },
     "bdclive_web_dashboard": {
-      "version": "10.2.162",
+      "version": "10.2.163",
       "repository": "https://github.com/bdclive/BDClive",
       "latestChanges": [
+        "v10.2.163: Fixed Google Tasks 429 quota exhaustion, unlocked Firebase telemetry reads (HTTP 200), and built standalone Option A Bento preview with Social Matrix",
         "v10.2.162: Fixed Brian's Theater next-movie schedule, archive counts, and dynamic open duration",
         "v10.2.161: Added Gatekeeper cooldown vs offline policy and live countdown banner",
         "v10.2.160: Connected real-time Firebase RTDB telemetry WebSocket to bandwidth deck",

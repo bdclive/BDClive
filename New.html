@@ -26,7 +26,6 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Outfit:wght@600;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-    <script data-cfasync="false" src="https://video.ibm.com/embed-api/v1/ustream-embedapi.min.js"></script>
     <style>
         :root {
             --bg-color: #070a10; --card-bg: rgba(22, 27, 34, 0.75); --border-color: rgba(255, 255, 255, 0.08);
@@ -2231,6 +2230,8 @@
             if (typeof updateGatekeeperBotTelemetryUI === 'function') {
                 updateGatekeeperBotTelemetryUI();
             }
+        }, (err) => {
+            console.debug('[WOS] Broadcast alert read restricted:', err && err.code ? err.code : err);
         });
 
         // ================= CENTRAL COMMAND HEARTBEAT WATCHDOG =================
@@ -2653,10 +2654,16 @@
         });
 
         let currentTasksDatabaseSnapshot = null;
+        let tasksQuotaState = { limited: false, resetAt: 0, error: '' };
 
         function renderTaskCounts(t) {
             if (!t) return;
-            currentTasksDatabaseSnapshot = t; 
+            currentTasksDatabaseSnapshot = t;
+            tasksQuotaState = {
+                limited: Boolean(t.quotaLimited),
+                resetAt: Number(t.quotaResetAt || 0),
+                error: String(t.quotaError || '')
+            };
             
             const safeNum = (val) => { const n = parseInt(val, 10); return isNaN(n) ? 0 : n; };
 
@@ -2850,12 +2857,12 @@
         let isTasksSyncing = false;
         let lastTasksSyncTimestamp = 0;
 
-        async function triggerGoogleTasksSync(event) {
+        async function triggerGoogleTasksSync(event, options = {}) {
             if (event && event.stopPropagation) event.stopPropagation();
             if (isTasksSyncing) return;
+            const isManual = Boolean((event && event.type === 'click') || (options && options.force));
             isTasksSyncing = true;
 
-            const syncBtn = document.getElementById('task-sync-btn');
             const syncIcon = document.getElementById('task-sync-icon');
             const syncText = document.getElementById('task-sync-text');
             const modalSyncIcon = document.getElementById('modal-task-sync-icon');
@@ -2870,32 +2877,41 @@
 
             try {
                 let synced = false;
-                // 1. Ultra-fast, quota-free local background daemon first (timeout 1.2s)
-                try {
-                    const localCtrl = new AbortController();
-                    const localTimeout = setTimeout(() => localCtrl.abort(), 1200);
-                    const localResp = await fetch('http://127.0.0.1:8765/syncTasks', {
-                        method: 'GET',
-                        signal: localCtrl.signal
-                    });
-                    clearTimeout(localTimeout);
-                    if (localResp.ok) {
-                        const localData = await localResp.json();
-                        if (localData && localData.success) {
-                            synced = true;
-                            if (localData.counts && typeof renderTaskCounts === 'function') {
-                                renderTaskCounts(localData.counts);
+                // 1. Only invoke local daemon Google API sync on explicit user click (?force=1) to preserve the 50k/day quota
+                if (isManual) {
+                    try {
+                        const localCtrl = new AbortController();
+                        const localTimeout = setTimeout(() => localCtrl.abort(), 2500);
+                        const localResp = await fetch('http://127.0.0.1:8765/syncTasks?force=1', {
+                            method: 'GET',
+                            signal: localCtrl.signal
+                        });
+                        clearTimeout(localTimeout);
+                        if (localResp.status === 429) {
+                            const qData = await localResp.json().catch(() => ({}));
+                            tasksQuotaState = {
+                                limited: true,
+                                resetAt: Number(qData.quotaResetAt || 0),
+                                error: String(qData.error || 'Daily Google Tasks quota reached — resets 12:01 AM PT')
+                            };
+                        } else if (localResp.ok) {
+                            const localData = await localResp.json();
+                            if (localData && localData.success) {
+                                synced = true;
+                                if (localData.counts && typeof renderTaskCounts === 'function') {
+                                    renderTaskCounts(localData.counts);
+                                }
+                                lastTasksSyncTimestamp = (localData.counts && localData.counts.lastUpdated) ? Number(localData.counts.lastUpdated) : Date.now();
+                                updateTasksSyncAgeUI();
+                                flashFollowerPulse('task-k1', 'gain', '#38bdf8', 'Synced Just Now');
                             }
-                            lastTasksSyncTimestamp = (localData.counts && localData.counts.lastUpdated) ? Number(localData.counts.lastUpdated) : Date.now();
-                            updateTasksSyncAgeUI();
-                            flashFollowerPulse('task-k1', 'gain', '#38bdf8', 'Synced Just Now');
                         }
+                    } catch (localErr) {
+                        // Local daemon not reachable (e.g. mobile/remote), fall back to direct Firebase read
                     }
-                } catch (localErr) {
-                    // Local daemon not reachable (e.g. mobile/remote), fall back to direct Firebase read
                 }
 
-                // 2. Direct Firebase Realtime Database refresh (100% disconnected from Google Apps Script)
+                // 2. Direct Firebase Realtime Database refresh (quota-free WebSocket/REST mirror)
                 if (!synced && typeof sDb !== 'undefined' && sDb) {
                     const snap = await sDb.ref('tasks').once('value');
                     if (snap.exists()) {
@@ -2925,12 +2941,53 @@
         function updateTasksSyncAgeUI() {
             const syncAgeEl = document.getElementById('task-sync-age');
             const modalSyncAgeEl = document.getElementById('modal-task-sync-age');
+            const nowMs = Date.now();
+            const isQuotaPaused = Boolean(
+                tasksQuotaState &&
+                tasksQuotaState.limited &&
+                (!tasksQuotaState.resetAt || nowMs < tasksQuotaState.resetAt)
+            );
+
+            if (isQuotaPaused) {
+                let countdown = ' (12:01 AM PT)';
+                if (tasksQuotaState.resetAt > nowMs) {
+                    const diffMin = Math.max(1, Math.floor((tasksQuotaState.resetAt - nowMs) / 60000));
+                    const hrs = Math.floor(diffMin / 60);
+                    const mins = diffMin % 60;
+                    countdown = hrs > 0 ? ` (${hrs}h ${mins}m)` : ` (${mins}m)`;
+                }
+                if (syncAgeEl) {
+                    syncAgeEl.style.color = '#fbbf24';
+                    syncAgeEl.style.background = 'rgba(245, 158, 11, 0.14)';
+                    syncAgeEl.style.borderColor = 'rgba(245, 158, 11, 0.38)';
+                    syncAgeEl.title = tasksQuotaState.error || 'Google Tasks API 50,000/day quota limit reached — resumes 12:01 AM PT';
+                    syncAgeEl.innerText = `● Quota Reset${countdown}`;
+                }
+                if (modalSyncAgeEl) {
+                    modalSyncAgeEl.style.color = '#fbbf24';
+                    modalSyncAgeEl.title = tasksQuotaState.error || 'Google Tasks API quota resets 12:01 AM PT';
+                    modalSyncAgeEl.innerText = `⏳ Quota Reset${countdown}`;
+                }
+                return;
+            }
+
+            if (syncAgeEl) {
+                syncAgeEl.style.color = '#8b949e';
+                syncAgeEl.style.background = 'rgba(255,255,255,0.05)';
+                syncAgeEl.style.borderColor = 'rgba(255,255,255,0.08)';
+                syncAgeEl.title = 'Live Firebase WebSocket sync status';
+            }
+            if (modalSyncAgeEl) {
+                modalSyncAgeEl.style.color = '#e3b341';
+                modalSyncAgeEl.title = '';
+            }
+
             if (!lastTasksSyncTimestamp) {
                 if (syncAgeEl) syncAgeEl.innerText = '● Live';
                 if (modalSyncAgeEl) modalSyncAgeEl.innerText = '⚡ Real-time Firebase Sync';
                 return;
             }
-            const sec = Math.floor((Date.now() - lastTasksSyncTimestamp) / 1000);
+            const sec = Math.floor((nowMs - lastTasksSyncTimestamp) / 1000);
             let ageStr = '● Just now';
             if (sec >= 60 && sec < 3600) {
                 ageStr = `● ${Math.floor(sec / 60)}m ago`;
@@ -2943,28 +3000,21 @@
 
         setInterval(updateTasksSyncAgeUI, 30000);
 
-        // Instant auto-sync on load (short 1.5s delay for DOM readiness)
+        // Initial quota-free Firebase state check on startup (passive WebSocket push handles live updates)
         setTimeout(() => {
-            if (!isTasksSyncing) {
-                triggerGoogleTasksSync();
+            if (!isTasksSyncing && !lastTasksSyncTimestamp) {
+                triggerGoogleTasksSync(null, { force: false });
             }
         }, 1500);
 
-        // Auto-sync whenever returning to tab if older than 90s
+        // Passive Firebase catch-up on tab focus if stale > 5m (zero direct Google API polling from browsers)
         document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible' && !isTasksSyncing) {
-                if (Date.now() - lastTasksSyncTimestamp >= 90000) {
-                    triggerGoogleTasksSync();
+                if (Date.now() - lastTasksSyncTimestamp >= 300000) {
+                    triggerGoogleTasksSync(null, { force: false });
                 }
             }
         });
-
-        // Periodic auto-sync every 180 seconds while tab is active
-        setInterval(() => {
-            if (document.visibilityState === 'visible' && !isTasksSyncing) {
-                triggerGoogleTasksSync();
-            }
-        }, 180000);
 
         function renderTasksBreakdownTable() {
             const tbody = document.getElementById('tasks-breakdown-table-body');
@@ -3923,7 +3973,7 @@
             }
         }
 
-        const CURRENT_APP_VERSION = 'v10.2.162';
+        const CURRENT_APP_VERSION = 'v10.2.163';
         window.CURRENT_APP_VERSION = CURRENT_APP_VERSION;
         let isDeployingLive = false;
         let pendingRemoteVersion = null;

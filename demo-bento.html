@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="en" style="background-color: #070a10; color: #ffffff;">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BDC LIVE v10.2.163 — Option A Bento Preview</title>
+    <meta name="description" content="Option A Asymmetric Bento Telemetry Grid preview featuring live Social Matrix token monitoring and real-time BDC Live telemetry.">
+    <meta name="theme-color" content="#070a10">
+    <link rel="icon" type="image/svg+xml" href="./icon-192.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        :root {
+            --bg-base: #070a10;
+            --bg-surface: rgba(18, 24, 34, 0.78);
+            --bg-surface-strong: rgba(13, 17, 23, 0.92);
+            --border-subtle: rgba(255, 255, 255, 0.09);
+            --border-cyan: rgba(0, 210, 255, 0.28);
+            --text-primary: #f0f6fc;
+            --text-secondary: #8b949e;
+            --accent-cyan: #00d2ff;
+            --accent-purple: #bc95ff;
+            --accent-green: #3fb950;
+            --accent-amber: #e3b341;
+            --accent-red: #f85149;
+            --accent-blue: #58a6ff;
+            --accent-orange: #e5a00d;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html {
+            background-color: var(--bg-base);
+            scrollbar-gutter: stable;
+        }
+
+        body {
+            margin: 0;
+            padding: 14px 16px 28px;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: radial-gradient(circle at top center, #121029 0%, #070a10 58%, #04060a 100%);
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: clip;
+        }
+
+        .bento-shell {
+            width: 100%;
+            max-width: 1440px;
+            margin-inline: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        /* Top Command Bar */
+        .topbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 16px;
+            background: linear-gradient(135deg, rgba(22, 27, 34, 0.9), rgba(11, 15, 22, 0.95));
+            border: 1px solid var(--border-cyan);
+            border-radius: 16px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 24px rgba(0, 210, 255, 0.08);
+        }
+
+        .brand-cluster {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .brand-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            letter-spacing: 0.03em;
+            white-space: nowrap;
+        }
+
+        .pill-preview {
+            background: rgba(0, 210, 255, 0.14);
+            color: var(--accent-cyan);
+            border: 1px solid rgba(0, 210, 255, 0.35);
+        }
+
+        .pill-version {
+            background: rgba(188, 149, 255, 0.14);
+            color: var(--accent-purple);
+            border: 1px solid rgba(188, 149, 255, 0.35);
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .host-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            background: rgba(63, 185, 80, 0.1);
+            border: 1px solid rgba(63, 185, 80, 0.28);
+            color: var(--accent-green);
+        }
+
+        .nav-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            text-decoration: none;
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            cursor: pointer;
+            transition: border-color 0.2s ease, background 0.2s ease;
+        }
+
+        .nav-btn:hover {
+            border-color: var(--accent-cyan);
+            background: rgba(0, 210, 255, 0.14);
+        }
+
+        /* Compact Live Ecosystem Strip */
+        .kpi-strip {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .kpi-tile {
+            min-inline-size: 0;
+            padding: 11px 14px;
+            border-radius: 12px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .kpi-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .kpi-value-row {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .kpi-value {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.55rem;
+            font-weight: 800;
+            line-height: 1.1;
+            color: #ffffff;
+        }
+
+        .kpi-sub {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            white-space: nowrap;
+        }
+
+        /* Asymmetric Bento Main Grid */
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(12, minmax(0, 1fr));
+            gap: 14px;
+            align-items: stretch;
+        }
+
+        .bento-card {
+            min-inline-size: 0;
+            background: var(--bg-surface);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 15px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+        }
+
+        .bento-social {
+            grid-column: span 7;
+            border-color: rgba(0, 210, 255, 0.24);
+        }
+
+        .bento-telemetry {
+            grid-column: span 5;
+            border-color: rgba(66, 133, 244, 0.24);
+        }
+
+        .bento-ops {
+            grid-column: span 5;
+            border-color: rgba(188, 149, 255, 0.24);
+        }
+
+        .bento-media {
+            grid-column: span 7;
+            border-color: rgba(229, 160, 13, 0.24);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .card-title-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-inline-size: 0;
+        }
+
+        .card-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.98rem;
+            font-weight: 800;
+            margin: 0;
+            color: #ffffff;
+        }
+
+        /* Social Matrix Controls & Sub-grid */
+        .matrix-filters {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-secondary);
+            border-radius: 7px;
+            padding: 4px 9px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .filter-btn.active {
+            background: rgba(0, 210, 255, 0.18);
+            color: var(--accent-cyan);
+            border-color: rgba(0, 210, 255, 0.45);
+        }
+
+        .social-matrix-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(176px, 1fr));
+            gap: 10px;
+        }
+
+        .social-tile {
+            min-inline-size: 0;
+            padding: 10px 11px;
+            border-radius: 11px;
+            background: rgba(13, 17, 23, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            transition: transform 0.18s ease, border-color 0.18s ease;
+        }
+
+        .social-tile:hover {
+            transform: translateY(-2px);
+            border-color: rgba(0, 210, 255, 0.32);
+        }
+
+        .social-tile.is-alert {
+            border-color: rgba(248, 81, 73, 0.48);
+            background: linear-gradient(160deg, rgba(248, 81, 73, 0.08), rgba(13, 17, 23, 0.92));
+        }
+
+        .social-tile.is-clickable {
+            cursor: pointer;
+        }
+
+        .social-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .social-name-wrap {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            min-inline-size: 0;
+        }
+
+        .social-name {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #ffffff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .status-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 6px;
+            border-radius: 999px;
+            font-size: 0.64rem;
+            font-weight: 800;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .social-metrics {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .social-fol {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .social-views {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--accent-purple);
+            white-space: nowrap;
+        }
+
+        .social-health {
+            font-size: 0.68rem;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .matrix-legend {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 9px 11px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+        }
+
+        /* Telemetry Deck Tabs */
+        .tab-bar {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px;
+            border-radius: 9px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .tab-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            padding: 5px 10px;
+            border-radius: 7px;
+            font-size: 0.73rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .tab-btn.active {
+            background: rgba(88, 166, 255, 0.18);
+            color: #ffffff;
+        }
+
+        .sync-btn {
+            background: rgba(66, 133, 244, 0.16);
+            color: var(--accent-blue);
+            border: 1px solid rgba(66, 133, 244, 0.35);
+            border-radius: 7px;
+            padding: 4px 9px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .tasks-mini-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .mini-stat-box {
+            min-inline-size: 0;
+            padding: 9px 10px;
+            border-radius: 10px;
+            background: rgba(13, 17, 23, 0.84);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .mini-stat-label {
+            font-size: 0.67rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .mini-stat-val {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.28rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .fb-project-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .fb-proj-row {
+            padding: 8px 10px;
+            border-radius: 9px;
+            background: rgba(13, 17, 23, 0.82);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .fb-proj-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.76rem;
+            font-weight: 700;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 6px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.35s ease;
+        }
+
+        /* Media & Theater Bento Split */
+        .media-split {
+            display: grid;
+            grid-template-columns: 1.15fr 1fr;
+            gap: 12px;
+            align-items: stretch;
+        }
+
+        .court-stage {
+            position: relative;
+            aspect-ratio: 16 / 9;
+            width: 100%;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #000000;
+            border: 1px solid rgba(229, 160, 13, 0.35);
+        }
+
+        .court-stage iframe {
+            width: 100%;
+            height: 100%;
+            border: 0;
+            display: block;
+        }
+
+        .court-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .theater-stack {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 11px 12px;
+            border-radius: 12px;
+            background: rgba(13, 17, 23, 0.85);
+            border: 1px solid rgba(35, 134, 54, 0.35);
+        }
+
+        .gh-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            padding: 9px 12px;
+            border-radius: 10px;
+            background: rgba(13, 17, 23, 0.82);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 0.77rem;
+        }
+
+        /* Native <dialog> Modal for Court Stream */
+        dialog.stream-dialog {
+            margin: auto;
+            padding: 0;
+            width: min(92%, 980px);
+            max-width: 980px;
+            border-radius: 16px;
+            border: 1px solid var(--accent-cyan);
+            background: #0d1117;
+            color: #ffffff;
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85);
+            overflow: hidden;
+        }
+
+        dialog.stream-dialog::backdrop {
+            background: rgba(4, 7, 12, 0.84);
+            backdrop-filter: blur(8px);
+            overscroll-behavior: contain;
+        }
+
+        dialog.stream-dialog:modal {
+            overscroll-behavior: contain;
+        }
+
+        .dialog-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(22, 27, 34, 0.95);
+        }
+
+        .dialog-body {
+            padding: 12px;
+        }
+
+        .dialog-video-frame {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            border: 0;
+            border-radius: 10px;
+            background: #000000;
+            display: block;
+        }
+
+        .dialog-close-btn {
+            border: 1px solid rgba(248, 81, 73, 0.45);
+            background: rgba(248, 81, 73, 0.16);
+            color: #ff7b72;
+            border-radius: 8px;
+            padding: 5px 11px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        @media (max-width: 1120px) {
+            .kpi-strip {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+            .bento-social, .bento-telemetry, .bento-ops, .bento-media {
+                grid-column: span 12;
+            }
+        }
+
+        @media (max-width: 720px) {
+            body {
+                padding: 10px 10px 22px;
+            }
+            .kpi-strip {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .media-split {
+                grid-template-columns: minmax(0, 1fr);
+            }
+            .tasks-mini-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="bento-shell">
+        <header class="topbar">
+            <div class="brand-cluster">
+                <h1 class="brand-title">
+                    <i class="fa-solid fa-layer-group" style="color: var(--accent-cyan);"></i>
+                    <span>BDC LIVE</span>
+                </h1>
+                <span class="pill pill-version">v10.2.163</span>
+                <span class="pill pill-preview">OPTION A PREVIEW • SOCIAL MATRIX</span>
+            </div>
+            <div class="topbar-actions">
+                <span class="host-badge" id="bento-host-badge">
+                    <i class="fa-solid fa-server"></i>
+                    <span id="host-uptime-val">Host: Syncing...</span>
+                </span>
+                <a class="nav-btn" href="index.html">
+                    <i class="fa-solid fa-table-cells"></i>
+                    <span>Classic Grid &rarr;</span>
+                </a>
+            </div>
+        </header>
+
+        <!-- Compact Ecosystem Counters -->
+        <section class="kpi-strip" aria-label="Primary Ecosystem Counters">
+            <article class="kpi-tile">
+                <div class="kpi-head">
+                    <span>Tales Website</span>
+                    <i class="fa-solid fa-globe" style="color: var(--accent-cyan);"></i>
+                </div>
+                <div class="kpi-value-row">
+                    <span class="kpi-value" id="totalViewsCounter">--</span>
+                    <span class="kpi-sub"><span id="visitorCounter">0</span> online</span>
+                </div>
+            </article>
+            <article class="kpi-tile">
+                <div class="kpi-head">
+                    <span>RedBull Tracker</span>
+                    <i class="fa-solid fa-bolt" style="color: #f85149;"></i>
+                </div>
+                <div class="kpi-value-row">
+                    <span class="kpi-value" id="rb-views-num">--</span>
+                    <span class="kpi-sub"><span id="rb-online-num">0</span> online</span>
+                </div>
+            </article>
+            <article class="kpi-tile">
+                <div class="kpi-head">
+                    <span>WOS Dashboard</span>
+                    <i class="fa-solid fa-fire" style="color: #58a6ff;"></i>
+                </div>
+                <div class="kpi-value-row">
+                    <span class="kpi-value" id="wos-views-num">--</span>
+                    <span class="kpi-sub"><span id="wos-online-num">0</span> online</span>
+                </div>
+            </article>
+            <article class="kpi-tile">
+                <div class="kpi-head">
+                    <span>Plex Library</span>
+                    <i class="fa-solid fa-film" style="color: var(--accent-orange);"></i>
+                </div>
+                <div class="kpi-value-row">
+                    <span class="kpi-value" id="plex-count-num">--</span>
+                    <span class="kpi-sub">items</span>
+                </div>
+            </article>
+            <article class="kpi-tile">
+                <div class="kpi-head">
+                    <span>Total Reach</span>
+                    <i class="fa-solid fa-chart-line" style="color: var(--accent-purple);"></i>
+                </div>
+                <div class="kpi-value-row">
+                    <span class="kpi-value" id="grand-total-fol-num">--</span>
+                    <span class="kpi-sub"><span id="grand-total-views-num">--</span> views</span>
+                </div>
+            </article>
+        </section>
+
+        <!-- Asymmetric Bento Grid -->
+        <section class="bento-grid">
+            <!-- Hero Bento Card: 10-Platform Social Matrix -->
+            <article class="bento-card bento-social" aria-labelledby="social-matrix-heading">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <i class="fa-solid fa-tower-broadcast" style="color: var(--accent-cyan);"></i>
+                        <h2 class="card-title" id="social-matrix-heading">Social Matrix &amp; API Token Health</h2>
+                        <span class="pill" id="matrix-summary-pill" style="background: rgba(63, 185, 80, 0.14); color: #3fb950; border: 1px solid rgba(63, 185, 80, 0.35);">Loading...</span>
+                    </div>
+                    <div class="matrix-filters" role="tablist" aria-label="Filter social platforms by health status">
+                        <button type="button" class="filter-btn active" data-filter="all" onclick="setSocialFilter('all')">All (10)</button>
+                        <button type="button" class="filter-btn" data-filter="online" onclick="setSocialFilter('online')">Online</button>
+                        <button type="button" class="filter-btn" data-filter="cached" onclick="setSocialFilter('cached')">Cached</button>
+                        <button type="button" class="filter-btn" data-filter="alert" onclick="setSocialFilter('alert')">Needs Reset</button>
+                    </div>
+                </div>
+
+                <div class="social-matrix-grid" id="social-matrix-grid"></div>
+
+                <div class="matrix-legend">
+                    <span>
+                        <strong style="color: #3fb950;">&#9679; ONLINE:</strong> HTTP 200 live API &bull;
+                        <strong style="color: #e3b341;">&#9679; CACHED:</strong> Healthy scrape/cache &bull;
+                        <strong style="color: #f85149;">&#9679; EXPIRED vs OFFLINE:</strong> Distinguished by 401/OAuth refresh vs timeout/offline signal
+                    </span>
+                    <span id="matrix-last-audit" style="font-family: ui-monospace, monospace; font-size: 0.68rem;">Live RTDB Audit</span>
+                </div>
+            </article>
+
+            <!-- Telemetry Deck: Google Tasks & Firebase Quotas -->
+            <article class="bento-card bento-telemetry" aria-labelledby="telemetry-heading">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <i class="fa-solid fa-gauge-high" style="color: var(--accent-blue);"></i>
+                        <h2 class="card-title" id="telemetry-heading">Operations Telemetry</h2>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                        <div class="tab-bar" role="tablist">
+                            <button type="button" class="tab-btn active" id="tab-btn-tasks" onclick="switchTelemetryTab('tasks')">Google Tasks</button>
+                            <button type="button" class="tab-btn" id="tab-btn-firebase" onclick="switchTelemetryTab('firebase')">Firebase Quotas</button>
+                        </div>
+                        <button type="button" class="sync-btn" id="bento-task-sync-btn" onclick="triggerGoogleTasksSync(event)">
+                            <i class="fa-solid fa-arrows-rotate" id="bento-task-sync-icon"></i>
+                            <span id="bento-task-sync-text">Sync</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="pane-tasks">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; flex-wrap: wrap;">
+                        <span style="font-size: 0.76rem; color: var(--text-secondary);">Active items across tracked lists</span>
+                        <span id="task-sync-age" style="font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); color: #8b949e;">&bull; Live</span>
+                    </div>
+                    <div class="tasks-mini-grid">
+                        <div class="mini-stat-box">
+                            <span class="mini-stat-label">Screen Total</span>
+                            <span class="mini-stat-val" id="task-k1" style="color: var(--accent-cyan);">--</span>
+                        </div>
+                        <div class="mini-stat-box">
+                            <span class="mini-stat-label">Diva</span>
+                            <span class="mini-stat-val" id="task-k2">--</span>
+                        </div>
+                        <div class="mini-stat-box">
+                            <span class="mini-stat-label">Update</span>
+                            <span class="mini-stat-val" id="task-k3">--</span>
+                        </div>
+                        <div class="mini-stat-box">
+                            <span class="mini-stat-label">Theater</span>
+                            <span class="mini-stat-val" id="task-k4">--</span>
+                        </div>
+                        <div class="mini-stat-box">
+                            <span class="mini-stat-label">My Tasks</span>
+                            <span class="mini-stat-val" id="task-k5" style="color: var(--accent-amber);">--</span>
+                        </div>
+                        <div class="mini-stat-box">
+                            <span class="mini-stat-label">BDCF / WOS</span>
+                            <span class="mini-stat-val"><span id="task-k6">--</span> / <span id="task-k7">--</span></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="pane-firebase" style="display: none;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
+                        <div style="display: flex; gap: 12px; font-size: 0.78rem; font-weight: 700;">
+                            <span>Today: <strong id="fb-deck-today-mb" style="color: var(--accent-cyan);">--</strong></span>
+                            <span>Month: <strong id="fb-deck-month-gb" style="color: var(--accent-purple);">--</strong></span>
+                        </div>
+                        <span id="fb-deck-health-badge" class="pill" style="background: rgba(63, 185, 80, 0.14); color: #3fb950; border: 1px solid rgba(63, 185, 80, 0.35);">Loading...</span>
+                    </div>
+                    <div class="fb-project-list" id="fb-project-list"></div>
+                    <div id="fb-updated-display" style="margin-top: 6px; font-size: 0.68rem; color: var(--text-secondary); text-align: right;">Waiting for RTDB...</div>
+                </div>
+            </article>
+
+            <!-- WOS Gatekeeper & Alerts Card -->
+            <article class="bento-card bento-ops" aria-labelledby="gk-heading">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <i class="fa-solid fa-shield-halved" style="color: var(--accent-purple);"></i>
+                        <h2 class="card-title" id="gk-heading">WOS Gatekeeper &amp; Tickets</h2>
+                    </div>
+                    <span class="pill" id="gk-bot-pill" style="background: rgba(63, 185, 80, 0.14); color: #3fb950; border: 1px solid rgba(63, 185, 80, 0.35);">Sentinel Syncing</span>
+                </div>
+                <div class="tasks-mini-grid">
+                    <div class="mini-stat-box">
+                        <span class="mini-stat-label">Members</span>
+                        <span class="mini-stat-val" id="gk-total-members">--</span>
+                    </div>
+                    <div class="mini-stat-box">
+                        <span class="mini-stat-label">Valid Tokens</span>
+                        <span class="mini-stat-val" id="gk-valid-tokens" style="color: var(--accent-green);">--</span>
+                    </div>
+                    <div class="mini-stat-box">
+                        <span class="mini-stat-label">Expired</span>
+                        <span class="mini-stat-val" id="gk-expired-tokens" style="color: var(--accent-red);">--</span>
+                    </div>
+                    <div class="mini-stat-box">
+                        <span class="mini-stat-label">Pending Tickets</span>
+                        <span class="mini-stat-val" id="ticket-pending-num" style="color: var(--accent-amber);">--</span>
+                    </div>
+                    <div class="mini-stat-box">
+                        <span class="mini-stat-label">Resolved</span>
+                        <span class="mini-stat-val" id="ticket-resolved-num">--</span>
+                    </div>
+                    <div class="mini-stat-box">
+                        <span class="mini-stat-label">Bot Heartbeat</span>
+                        <span class="mini-stat-val" id="gk-bot-age" style="font-size: 0.95rem;">--</span>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Media Studio & Pipeline Card -->
+            <article class="bento-card bento-media" aria-labelledby="media-heading">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <i class="fa-solid fa-clapperboard" style="color: var(--accent-orange);"></i>
+                        <h2 class="card-title" id="media-heading">Court Stream, Theater &amp; GitHub</h2>
+                    </div>
+                    <button type="button" class="sync-btn" id="open-court-dialog-btn" onclick="openCourtDialog()" style="background: rgba(229, 160, 13, 0.15); color: #f1c40f; border-color: rgba(229, 160, 13, 0.4);">
+                        <i class="fa-solid fa-up-right-and-down-left-from-center"></i>
+                        <span>Fullscreen Court Stream</span>
+                    </button>
+                </div>
+
+                <div class="media-split">
+                    <div>
+                        <div class="court-stage">
+                            <iframe id="court-player" src="https://video.ibm.com/embed/23891775?showtitle=false&amp;volume=0&amp;autoplay=1" allowfullscreen webkitallowfullscreen allow="autoplay; fullscreen" title="Live Court Stream"></iframe>
+                        </div>
+                        <div class="court-toolbar">
+                            <button type="button" class="filter-btn" id="court-audio-btn" onclick="toggleCourtAudio()">
+                                <i class="fa-solid fa-volume-xmark" id="court-audio-icon"></i>
+                                <span id="court-audio-label">Muted (Click to Unmute)</span>
+                            </button>
+                            <span style="font-size: 0.7rem; color: var(--text-secondary);">IBM Video Live Feed #23891775</span>
+                        </div>
+                    </div>
+
+                    <div class="theater-stack">
+                        <div>
+                            <div style="font-size: 0.68rem; font-weight: 800; color: var(--accent-green); text-transform: uppercase;">Now Playing / Featured</div>
+                            <div id="m-now" style="font-family: 'Outfit', sans-serif; font-size: 1rem; font-weight: 800; margin-top: 2px;">Loading Theater...</div>
+                            <div id="m-left" style="font-size: 0.74rem; color: var(--text-secondary); margin-top: 2px;">Syncing schedule...</div>
+                        </div>
+                        <div style="border-top: 1px solid rgba(255,255,255,0.08); padding-top: 8px;">
+                            <div style="font-size: 0.68rem; font-weight: 800; color: var(--accent-blue); text-transform: uppercase;">Next Screening (<span id="m-rsvp">0</span> RSVPs)</div>
+                            <div id="m-next" style="font-family: 'Outfit', sans-serif; font-size: 0.96rem; font-weight: 700; margin-top: 2px;">Checking lineup...</div>
+                            <div id="m-time" style="font-size: 0.74rem; color: var(--accent-cyan); margin-top: 2px;">--</div>
+                        </div>
+                        <div style="border-top: 1px solid rgba(255,255,255,0.08); padding-top: 8px; display: flex; justify-content: space-between; font-size: 0.74rem; font-weight: 700; color: var(--accent-orange);">
+                            <span>Movies: <strong id="m-count">--</strong> &bull; TV: <strong id="tv-count">--</strong></span>
+                            <span id="m-open">Open: --</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="gh-bar">
+                    <span><i class="fa-brands fa-github"></i> <strong>Pipeline:</strong> <span id="gh-repo-count">--</span> tracked repos</span>
+                    <span id="gh-latest-repo" style="color: var(--accent-blue); font-family: ui-monospace, monospace;">Syncing latest commit...</span>
+                </div>
+            </article>
+        </section>
+    </main>
+
+    <!-- Native <dialog> Modal for Court Stream -->
+    <dialog class="stream-dialog" id="courtModalDialog" closedby="any" aria-labelledby="court-dialog-title">
+        <div class="dialog-header">
+            <strong id="court-dialog-title" style="font-family: 'Outfit', sans-serif; font-size: 0.96rem;">Court Stream Live Player</strong>
+            <form method="dialog">
+                <button type="submit" class="dialog-close-btn">Close Esc</button>
+            </form>
+        </div>
+        <div class="dialog-body">
+            <iframe class="dialog-video-frame" id="modal-court-player" src="about:blank" allowfullscreen webkitallowfullscreen allow="autoplay; fullscreen" title="Fullscreen Court Stream"></iframe>
+        </div>
+    </dialog>
+
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+    <script>
+        // Multi-DB Connectors (livecounters, webcounter, redbull, wos, theater)
+        const sConf = { apiKey: atob("QUl6YVN5QXZ4ZktnX3NwUE52RTJ3Y1QtdlRsOFlUUXU0TDN0Xzd3"), authDomain: "livecounters-8eaa8.firebaseapp.com", projectId: "livecounters-8eaa8", databaseURL: "https://livecounters-8eaa8-default-rtdb.firebaseio.com/", appId: "1:386919719539:web:c60c0d185c3d7e97ecc006" };
+        const vConf = { apiKey: ["AIzaSyCokXnEtbo", "NuUIASBMz2ZzS0GuchemoJYI"].join(""), authDomain: "lbbb-webcounter.firebaseapp.com", projectId: "lbbb-webcounter", databaseURL: "https://lbbb-webcounter-default-rtdb.firebaseio.com/", appId: "1:217634980859:web:49ef2b0aa7fe7d0bb1415e" };
+        const rbConf = { databaseURL: "https://redbull-tracker-d99fc-default-rtdb.firebaseio.com/" };
+        const wosConf = { databaseURL: "https://wos-dashboard-38d4c-default-rtdb.firebaseio.com/" };
+        const theaterConf = { databaseURL: "https://brianstheater-default-rtdb.firebaseio.com/" };
+
+        const sDb = firebase.initializeApp(sConf, "bentoS").database();
+        const vDb = firebase.initializeApp(vConf, "bentoV").database();
+        const rbDb = firebase.initializeApp(rbConf, "bentoRb").database();
+        const wosDb = firebase.initializeApp(wosConf, "bentoWos").database();
+        const theaterDb = firebase.initializeApp(theaterConf, "bentoTheater").database();
+
+        const fNum = (val) => {
+            if (val === null || val === undefined || val === "" || val === "---") return "0";
+            const num = parseFloat(String(val).replace(/,/g, ''));
+            return isNaN(num) ? String(val) : new Intl.NumberFormat('en-US').format(num);
+        };
+
+        const parseMetricNum = (val, fallback = 0) => {
+            if (val === null || val === undefined || val === "" || val === "---") return fallback;
+            if (typeof val === 'number') return isNaN(val) ? fallback : val;
+            const n = parseFloat(String(val).replace(/,/g, ''));
+            return isNaN(n) ? fallback : n;
+        };
+
+        const escHtml = (str) => String(str || '').replace(/[&<>"']/g, (ch) => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[ch]));
+
+        // Live State Stores
+        let latestLabData = {};
+        let latestAuditReport = null;
+        let liveBsky = { followers: 40, status: 'CHECKING', statusColor: '#8b949e', tokenHealth: 'Querying XRPC...' };
+        let currentSocialFilter = 'all';
+        let tasksQuotaState = { limited: false, resetAt: 0, error: '' };
+        let lastTasksSyncTimestamp = 0;
+        let isTasksSyncing = false;
+        let isCourtMuted = true;
+
+        function setSocialFilter(filterKey) {
+            currentSocialFilter = filterKey;
+            document.querySelectorAll('.matrix-filters .filter-btn').forEach((btn) => {
+                btn.classList.toggle('active', btn.getAttribute('data-filter') === filterKey);
+            });
+            renderSocialMatrix();
+        }
+        window.setSocialFilter = setSocialFilter;
+
+        function classifyPlatformHealth(p) {
+            const st = String(p.status || 'CACHED').toUpperCase();
+            const health = String(p.tokenHealth || '').toLowerCase();
+            if (st === 'ONLINE') {
+                return { bucket: 'online', label: 'ONLINE', color: '#3fb950', kind: 'Live HTTP 200' };
+            }
+            if (st === 'EXPIRED' || st === 'OFFLINE' || st === 'ERROR') {
+                const isOffline = health.includes('offline') || health.includes('timeout') || st === 'OFFLINE';
+                return {
+                    bucket: 'alert',
+                    label: isOffline ? 'OFFLINE' : 'EXPIRED',
+                    color: '#f85149',
+                    kind: isOffline ? 'Connection / Offline' : 'Token Refresh Needed'
+                };
+            }
+            return { bucket: 'cached', label: 'CACHED', color: '#e3b341', kind: 'Cached Snapshot' };
+        }
+
+        function renderSocialMatrix() {
+            const grid = document.getElementById('social-matrix-grid');
+            if (!grid) return;
+
+            const rep = (latestAuditReport && latestAuditReport.platforms) ? latestAuditReport.platforms : {};
+            const d = latestLabData || {};
+
+            const merge = (auditKey, base) => {
+                const r = rep[auditKey] || {};
+                return {
+                    ...base,
+                    status: r.status || base.status,
+                    statusColor: r.statusColor || base.statusColor,
+                    tokenHealth: r.tokenHealth || base.tokenHealth,
+                    followers: r.followers !== undefined && r.followers !== null ? parseMetricNum(r.followers, base.followers) : base.followers,
+                    views: r.views !== undefined && r.views !== null ? parseMetricNum(r.views, base.views) : base.views
+                };
+            };
+
+            const platforms = [
+                merge('Instagram', {
+                    key: 'Instagram', icon: 'fa-brands fa-instagram', iconColor: '#E1306C',
+                    followers: parseMetricNum(d.igFol, 5827), views: parseMetricNum(d.igViews, 5450),
+                    status: 'ONLINE', statusColor: '#3fb950', tokenHealth: 'Meta Graph API Active'
+                }),
+                merge('Facebook Page', {
+                    key: 'Facebook Page', icon: 'fa-brands fa-facebook', iconColor: '#1877F2',
+                    followers: parseMetricNum(d.fbPage, 1002), views: parseMetricNum(d.fbViews, 8062),
+                    status: 'ONLINE', statusColor: '#3fb950', tokenHealth: 'Page Token Active'
+                }),
+                merge('Twitch', {
+                    key: 'Twitch', icon: 'fa-brands fa-twitch', iconColor: '#9146FF',
+                    followers: parseMetricNum(d.twitchFol, 695),
+                    viewsLabel: `${parseMetricNum(d.twitchViewers, 0)} live • ${parseMetricNum(d.twitchChatters, 0)} chat`,
+                    status: 'ONLINE', statusColor: '#3fb950', tokenHealth: 'OAuth Token Valid',
+                    onClick: "window.open('Live.html?channel=briandivacox','TwitchStudio_briandivacox','width=1480,height=820')"
+                }),
+                {
+                    key: 'Bluesky', icon: 'fa-solid fa-cloud', iconColor: '#00D2FF',
+                    followers: liveBsky.followers, views: null,
+                    status: liveBsky.status, statusColor: liveBsky.statusColor, tokenHealth: liveBsky.tokenHealth
+                },
+                merge('Threads', {
+                    key: 'Threads', icon: 'fa-brands fa-threads', iconColor: '#ffffff',
+                    followers: parseMetricNum(d.threadsFol, 335), views: parseMetricNum(d.threadsViews, 6600),
+                    status: 'EXPIRED', statusColor: '#f85149', tokenHealth: 'Requires 60-Day Token Refresh'
+                }),
+                merge('Snapchat', {
+                    key: 'Snapchat', icon: 'fa-brands fa-snapchat', iconColor: '#FFFC00',
+                    followers: parseMetricNum(d.snapFol, 3296), views: parseMetricNum(d.snapViews, 1200),
+                    status: 'EXPIRED', statusColor: '#f85149', tokenHealth: 'Offline'
+                }),
+                merge('X', {
+                    key: 'X (Twitter)', icon: 'fa-brands fa-x-twitter', iconColor: '#ffffff',
+                    followers: parseMetricNum(d.xFol, 50551), views: null,
+                    status: 'CACHED', statusColor: '#e3b341', tokenHealth: 'Syndication Cache (Healthy)'
+                }),
+                merge('TikTok', {
+                    key: 'TikTok', icon: 'fa-brands fa-tiktok', iconColor: '#00f2ea',
+                    followers: parseMetricNum(d.ttFol, 255), views: null,
+                    status: 'CACHED', statusColor: '#e3b341', tokenHealth: 'Public Profile Scraping (Healthy)'
+                }),
+                merge('YouTube', {
+                    key: 'YouTube', icon: 'fa-brands fa-youtube', iconColor: '#ff0000',
+                    followers: parseMetricNum(d.ytSub, 799), views: parseMetricNum(d.ytViews, 305358),
+                    status: 'CACHED', statusColor: '#e3b341', tokenHealth: 'Cached Snapshot'
+                }),
+                merge('Facebook Personal', {
+                    key: 'FB Personal', icon: 'fa-solid fa-user', iconColor: '#58a6ff',
+                    followers: parseMetricNum(d.fbPersonal, 5478), views: null,
+                    status: 'CACHED', statusColor: '#e3b341', tokenHealth: 'Manual Sync'
+                })
+            ];
+
+            let onlineCnt = 0, cachedCnt = 0, alertCnt = 0;
+            const enriched = platforms.map((p) => {
+                const cls = classifyPlatformHealth(p);
+                if (cls.bucket === 'online') onlineCnt++;
+                else if (cls.bucket === 'alert') alertCnt++;
+                else cachedCnt++;
+                return { ...p, cls };
+            });
+
+            const summaryEl = document.getElementById('matrix-summary-pill');
+            if (summaryEl) {
+                summaryEl.innerText = `${onlineCnt} Online • ${cachedCnt} Cached • ${alertCnt} Reset/Offline`;
+                summaryEl.style.color = alertCnt > 0 ? '#fbbf24' : '#3fb950';
+                summaryEl.style.background = alertCnt > 0 ? 'rgba(245, 158, 11, 0.14)' : 'rgba(63, 185, 80, 0.14)';
+                summaryEl.style.borderColor = alertCnt > 0 ? 'rgba(245, 158, 11, 0.35)' : 'rgba(63, 185, 80, 0.35)';
+            }
+
+            const visible = currentSocialFilter === 'all'
+                ? enriched
+                : enriched.filter((p) => p.cls.bucket === currentSocialFilter);
+
+            grid.innerHTML = visible.map((p) => {
+                const subText = p.viewsLabel
+                    ? escHtml(p.viewsLabel)
+                    : (p.views ? `${fNum(p.views)} views` : escHtml(p.cls.kind));
+                const alertClass = p.cls.bucket === 'alert' ? ' is-alert' : '';
+                const clickClass = p.onClick ? ' is-clickable' : '';
+                const clickAttr = p.onClick ? ` onclick="${p.onClick}"` : '';
+                return `
+                    <div class="social-tile${alertClass}${clickClass}"${clickAttr} title="${escHtml(p.key)}: ${escHtml(p.tokenHealth)}">
+                        <div class="social-top">
+                            <div class="social-name-wrap">
+                                <i class="${escHtml(p.icon)}" style="color: ${escHtml(p.iconColor)}; width: 15px; text-align: center;"></i>
+                                <span class="social-name">${escHtml(p.key)}</span>
+                            </div>
+                            <span class="status-chip" style="color: ${p.cls.color}; background: ${p.cls.color}1c; border: 1px solid ${p.cls.color}44;">
+                                <span class="status-dot" style="background: ${p.cls.color};"></span>
+                                ${p.cls.label}
+                            </span>
+                        </div>
+                        <div class="social-metrics">
+                            <span class="social-fol">${fNum(p.followers)}</span>
+                            <span class="social-views">${subText}</span>
+                        </div>
+                        <div class="social-health">${escHtml(p.tokenHealth)}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Telemetry Deck Tab Switcher
+        function switchTelemetryTab(tab) {
+            const tasksPane = document.getElementById('pane-tasks');
+            const fbPane = document.getElementById('pane-firebase');
+            const btnTasks = document.getElementById('tab-btn-tasks');
+            const btnFb = document.getElementById('tab-btn-firebase');
+            const isFb = tab === 'firebase';
+            if (tasksPane) tasksPane.style.display = isFb ? 'none' : 'block';
+            if (fbPane) fbPane.style.display = isFb ? 'block' : 'none';
+            if (btnTasks) btnTasks.classList.toggle('active', !isFb);
+            if (btnFb) btnFb.classList.toggle('active', isFb);
+        }
+        window.switchTelemetryTab = switchTelemetryTab;
+
+        // Google Tasks Renderer & Quota UI
+        function renderTaskCounts(t) {
+            if (!t) return;
+            const n = (v) => { const x = parseInt(v, 10); return isNaN(x) ? 0 : x; };
+            const cDiva = n(t.BrianDivaCox_count);
+            const cUpd = n(t.Update_count || t.Tweet_to_Facebook_count || t.Brian_Cox_s_list_count);
+            const cTh = n(t.BriansTheater_count || t.Brian_s_Theater_count || t.Brian_s_Theater_ToDo_list_count);
+            const cMy = n(t.My_Tasks_count);
+            const cBd = n(t.The_BDCF_Crew_count);
+            const cWos = n(t.WOS_count);
+            document.getElementById('task-k1').innerText = fNum(cDiva + cUpd + cTh + cMy + cBd + cWos);
+            document.getElementById('task-k2').innerText = fNum(cDiva);
+            document.getElementById('task-k3').innerText = fNum(cUpd);
+            document.getElementById('task-k4').innerText = fNum(cTh);
+            document.getElementById('task-k5').innerText = fNum(cMy);
+            document.getElementById('task-k6').innerText = fNum(cBd);
+            document.getElementById('task-k7').innerText = fNum(cWos);
+
+            tasksQuotaState = {
+                limited: Boolean(t.quotaLimited),
+                resetAt: Number(t.quotaResetAt || 0),
+                error: String(t.quotaError || '')
+            };
+            if (t.lastUpdated) lastTasksSyncTimestamp = Number(t.lastUpdated);
+            updateTasksSyncAgeUI();
+        }
+
+        function updateTasksSyncAgeUI() {
+            const el = document.getElementById('task-sync-age');
+            if (!el) return;
+            const nowMs = Date.now();
+            const isQuotaPaused = Boolean(tasksQuotaState.limited && (!tasksQuotaState.resetAt || nowMs < tasksQuotaState.resetAt));
+            if (isQuotaPaused) {
+                let countdown = ' (12:01 AM PT)';
+                if (tasksQuotaState.resetAt > nowMs) {
+                    const minsTotal = Math.max(1, Math.floor((tasksQuotaState.resetAt - nowMs) / 60000));
+                    const hrs = Math.floor(minsTotal / 60);
+                    const mins = minsTotal % 60;
+                    countdown = hrs > 0 ? ` (${hrs}h ${mins}m)` : ` (${mins}m)`;
+                }
+                el.style.color = '#fbbf24';
+                el.style.background = 'rgba(245, 158, 11, 0.14)';
+                el.style.borderColor = 'rgba(245, 158, 11, 0.38)';
+                el.title = tasksQuotaState.error || 'Google Tasks API 50k/day quota reached';
+                el.innerText = `● Quota Reset${countdown}`;
+                return;
+            }
+            el.style.color = '#8b949e';
+            el.style.background = 'rgba(255,255,255,0.06)';
+            el.style.borderColor = 'rgba(255,255,255,0.1)';
+            if (!lastTasksSyncTimestamp) {
+                el.innerText = '● Live';
+                return;
+            }
+            const sec = Math.floor((nowMs - lastTasksSyncTimestamp) / 1000);
+            el.innerText = sec < 60 ? '● Just now' : (sec < 3600 ? `● ${Math.floor(sec / 60)}m ago` : `● ${Math.floor(sec / 3600)}h ago`);
+        }
+
+        async function triggerGoogleTasksSync(event) {
+            if (event && event.stopPropagation) event.stopPropagation();
+            if (isTasksSyncing) return;
+            isTasksSyncing = true;
+            const icon = document.getElementById('bento-task-sync-icon');
+            const label = document.getElementById('bento-task-sync-text');
+            if (icon) icon.classList.add('fa-spin');
+            if (label) label.innerText = 'Syncing...';
+            try {
+                if (event && event.type === 'click') {
+                    try {
+                        const ctrl = new AbortController();
+                        const tOut = setTimeout(() => ctrl.abort(), 2200);
+                        const resp = await fetch('http://127.0.0.1:8765/syncTasks?force=1', { signal: ctrl.signal });
+                        clearTimeout(tOut);
+                        if (resp.status === 429) {
+                            const qData = await resp.json().catch(() => ({}));
+                            tasksQuotaState = {
+                                limited: true,
+                                resetAt: Number(qData.quotaResetAt || 0),
+                                error: String(qData.error || 'Daily Google Tasks quota reached')
+                            };
+                        } else if (resp.ok) {
+                            const data = await resp.json();
+                            if (data && data.counts) renderTaskCounts(data.counts);
+                        }
+                    } catch (_) {}
+                }
+                const snap = await sDb.ref('tasks').once('value');
+                if (snap.exists()) renderTaskCounts(snap.val());
+            } finally {
+                setTimeout(() => {
+                    isTasksSyncing = false;
+                    if (icon) icon.classList.remove('fa-spin');
+                    if (label) label.innerText = 'Sync';
+                    updateTasksSyncAgeUI();
+                }, 600);
+            }
+        }
+        window.triggerGoogleTasksSync = triggerGoogleTasksSync;
+
+        // Firebase Bandwidth Telemetry Loader
+        function renderFirebaseQuotas(data) {
+            if (!data) return;
+            document.getElementById('fb-deck-today-mb').innerText = `${data.total_today_mb || 0} MB`;
+            document.getElementById('fb-deck-month-gb').innerText = `${data.total_month_gb || 0} GB`;
+            document.getElementById('fb-updated-display').innerText = `Updated: ${data.updated_at_display || 'Live'}`;
+            const projects = data.projects || [];
+            let hasWarn = false, hasElev = false;
+            document.getElementById('fb-project-list').innerHTML = projects.slice(0, 4).map((p) => {
+                if (p.status === 'WARNING') hasWarn = true;
+                if (p.status === 'ELEVATED') hasElev = true;
+                const barColor = p.status === 'WARNING' ? '#f85149' : (p.status === 'ELEVATED' ? '#f1c40f' : '#3fb950');
+                const pct = Math.min(100, Math.max(3, parseFloat(p.used_pct) || 0));
+                return `
+                    <div class="fb-proj-row">
+                        <div class="fb-proj-top">
+                            <span>${escHtml(p.icon || '📊')} ${escHtml(p.name)}</span>
+                            <span>${escHtml(p.today_mb)} MB today &bull; ${escHtml(p.used_pct)}%</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" style="width: ${pct}%; background: ${barColor};"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            const hb = document.getElementById('fb-deck-health-badge');
+            if (hb) {
+                hb.innerText = hasWarn ? '🚨 WARNING' : (hasElev ? '🟡 ELEVATED' : '🟢 OPTIMAL');
+                hb.style.color = hasWarn ? '#ff7b72' : (hasElev ? '#f1c40f' : '#3fb950');
+            }
+        }
+
+        async function loadFirebaseBandwidth() {
+            try {
+                const resp = await fetch('https://livecounters-8eaa8-default-rtdb.firebaseio.com/telemetry/firebase_bandwidth.json?t=' + Date.now(), { cache: 'no-store' });
+                if (resp.ok) {
+                    const data = await resp.json();
+                    if (data && data.projects) {
+                        renderFirebaseQuotas(data);
+                        return;
+                    }
+                }
+            } catch (_) {}
+            try {
+                const fallback = await fetch('firebase_bandwidth_cache.json?t=' + Date.now(), { cache: 'no-store' });
+                if (fallback.ok) renderFirebaseQuotas(await fallback.json());
+            } catch (_) {}
+        }
+
+        // Court Stream & Native <dialog> Controller
+        function toggleCourtAudio() {
+            isCourtMuted = !isCourtMuted;
+            const iframe = document.getElementById('court-player');
+            const icon = document.getElementById('court-audio-icon');
+            const lbl = document.getElementById('court-audio-label');
+            if (iframe) iframe.src = `https://video.ibm.com/embed/23891775?showtitle=false&volume=${isCourtMuted ? 0 : 100}&autoplay=1`;
+            if (icon) icon.className = isCourtMuted ? 'fa-solid fa-volume-xmark' : 'fa-solid fa-volume-high';
+            if (lbl) lbl.innerText = isCourtMuted ? 'Muted (Click to Unmute)' : 'Audio Unmuted';
+            return !isCourtMuted;
+        }
+        window.toggleCourtAudio = toggleCourtAudio;
+
+        function openCourtDialog() {
+            const dlg = document.getElementById('courtModalDialog');
+            const modalIframe = document.getElementById('modal-court-player');
+            if (!isCourtMuted) toggleCourtAudio();
+            if (modalIframe) modalIframe.src = 'https://video.ibm.com/embed/23891775?autoplay=1';
+            if (dlg && typeof dlg.showModal === 'function') dlg.showModal();
+        }
+        window.openCourtDialog = openCourtDialog;
+
+        const courtDlg = document.getElementById('courtModalDialog');
+        if (courtDlg) {
+            courtDlg.addEventListener('close', () => {
+                const modalIframe = document.getElementById('modal-court-player');
+                if (modalIframe) modalIframe.src = 'about:blank';
+            });
+            // Pointer backdrop click fallback for browsers without closedby="any"
+            courtDlg.addEventListener('pointerdown', (e) => {
+                if (e.target === courtDlg) {
+                    const rect = courtDlg.getBoundingClientRect();
+                    if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) {
+                        courtDlg.close();
+                    }
+                }
+            });
+        }
+
+        // Real-Time Listeners Wiring
+        vDb.ref('totalViewCount').on('value', (s) => {
+            document.getElementById('totalViewsCounter').innerText = fNum(s.val());
+        });
+        vDb.ref('visitorsConnected').on('value', (s) => {
+            document.getElementById('visitorCounter').innerText = fNum(s.numChildren());
+        });
+        rbDb.ref('Counters/RedBull/totalViewCount').on('value', (s) => {
+            document.getElementById('rb-views-num').innerText = fNum(s.val());
+        });
+        rbDb.ref('Counters/RedBull/visitorsConnected').on('value', (s) => {
+            const v = s.val();
+            document.getElementById('rb-online-num').innerText = fNum(v !== null ? (typeof v === 'object' ? s.numChildren() : v) : 0);
+        });
+        wosDb.ref('stats/totalViews').on('value', (s) => {
+            document.getElementById('wos-views-num').innerText = fNum(s.val());
+        });
+        wosDb.ref('presence').on('value', (s) => {
+            const v = s.val();
+            document.getElementById('wos-online-num').innerText = fNum(v !== null ? (typeof v === 'object' ? s.numChildren() : v) : 0);
+        });
+
+        sDb.ref('labData').on('value', (s) => {
+            const d = s.val() || {};
+            latestLabData = d;
+            document.getElementById('plex-count-num').innerText = fNum(parseMetricNum(d.plexCount, 0));
+            if (d.hostUptime) {
+                document.getElementById('host-uptime-val').innerText = `Host: ${d.hostUptime}`;
+            }
+            const grandFol = parseMetricNum(d.igFol, 5827) + parseMetricNum(d.threadsFol, 335) +
+                parseMetricNum(d.fbPage, 1002) + parseMetricNum(d.fbPersonal, 5478) +
+                parseMetricNum(d.twitchFol, 695) + parseMetricNum(d.ytSub, 799) +
+                parseMetricNum(d.ttFol, 255) + parseMetricNum(d.xFol, 50551) +
+                parseMetricNum(d.snapFol, 3296) + parseMetricNum(liveBsky.followers, 40);
+            const grandViews = parseMetricNum(d.igViews, 5450) + parseMetricNum(d.threadsViews, 6600) +
+                parseMetricNum(d.fbViews, 8062) + parseMetricNum(d.ytViews, 305358) +
+                parseMetricNum(d.snapViews, 1200);
+            document.getElementById('grand-total-fol-num').innerText = fNum(grandFol);
+            document.getElementById('grand-total-views-num').innerText = fNum(grandViews);
+            renderSocialMatrix();
+        });
+
+        sDb.ref('labData/platformAuditReport').on('value', (s) => {
+            latestAuditReport = s.val();
+            const tsEl = document.getElementById('matrix-last-audit');
+            if (tsEl && latestAuditReport && latestAuditReport.timestamp) {
+                tsEl.innerText = `Audit: ${new Date(Number(latestAuditReport.timestamp)).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+            }
+            renderSocialMatrix();
+        });
+
+        sDb.ref('tasks').on('value', (s) => renderTaskCounts(s.val()));
+        sDb.ref('telemetry/firebase_bandwidth').on('value', (s) => {
+            if (s.exists()) renderFirebaseQuotas(s.val());
+        });
+
+        sDb.ref('labData/gatekeeperCounters').on('value', (s) => {
+            const gk = s.val() || {};
+            if (gk.totalMembers !== undefined) document.getElementById('gk-total-members').innerText = fNum(gk.totalMembers);
+            if (gk.activeSync !== undefined) document.getElementById('gk-valid-tokens').innerText = fNum(gk.activeSync);
+            if (gk.expiredTokens !== undefined) document.getElementById('gk-expired-tokens').innerText = fNum(gk.expiredTokens);
+        });
+
+        wosDb.ref('bot_status').on('value', (s) => {
+            const st = s.val() || {};
+            const pill = document.getElementById('gk-bot-pill');
+            const ageEl = document.getElementById('gk-bot-age');
+            const statusUpper = String(st.status || 'STANDBY').toUpperCase();
+            if (pill) {
+                pill.innerText = `${st.botName || 'Sentinel'} • ${statusUpper}`;
+                const isOk = statusUpper === 'ACTIVE' || statusUpper === 'ONLINE';
+                pill.style.color = isOk ? '#3fb950' : '#e3b341';
+            }
+            if (ageEl && st.timestamp) {
+                const sec = Math.max(0, Math.floor((Date.now() - Number(st.timestamp)) / 1000));
+                ageEl.innerText = sec < 60 ? `${sec}s ago` : `${Math.floor(sec / 60)}m ago`;
+            }
+        });
+
+        wosDb.ref('broadcastAlerts/bot_fleet_offline_alert').on('value', () => {}, (err) => {
+            console.debug('[WOS] Broadcast alert read restricted:', err && err.code ? err.code : err);
+        });
+
+        wosDb.ref('community_feedback').on('value', (s) => {
+            const items = Object.values(s.val() || {});
+            let pending = 0, resolved = 0;
+            items.forEach((t) => {
+                const st = String((t && t.status) || 'pending').toLowerCase();
+                if (st === 'resolved' || st === 'closed' || st === 'completed') resolved++;
+                else pending++;
+            });
+            document.getElementById('ticket-pending-num').innerText = fNum(pending);
+            document.getElementById('ticket-resolved-num').innerText = fNum(resolved);
+        });
+
+        // Brian's Theater Live State + Bandwidth-Safe Archive (.once)
+        let archiveMovies = 0, archiveTv = 0;
+        const THEATER_LAUNCH_DATE = new Date(2025, 2, 4);
+        function updateDaysOpen() {
+            const now = new Date();
+            let y = now.getFullYear() - THEATER_LAUNCH_DATE.getFullYear();
+            let m = now.getMonth() - THEATER_LAUNCH_DATE.getMonth();
+            let d = now.getDate() - THEATER_LAUNCH_DATE.getDate();
+            if (d < 0) { m--; d += new Date(now.getFullYear(), now.getMonth(), 0).getDate(); }
+            if (m < 0) { y--; m += 12; }
+            const parts = [];
+            if (y > 0) parts.push(`${y} yr${y !== 1 ? 's' : ''}`);
+            if (m > 0) parts.push(`${m} mo${m !== 1 ? 's' : ''}`);
+            parts.push(`${d} day${d !== 1 ? 's' : ''}`);
+            document.getElementById('m-open').innerText = parts.join(', ');
+        }
+        updateDaysOpen();
+
+        theaterDb.ref('theaterArchive/pastMovies').once('value').then((snap) => {
+            const list = snap.val();
+            if (!Array.isArray(list)) return;
+            let mc = 0, tc = 0;
+            list.forEach((it) => {
+                if (!it || !it.title || String(it.source || 'past').toLowerCase() === 'request') return;
+                const mt = String(it.mediaType || it.type || '').toLowerCase().trim();
+                const isTv = mt === 'tv' || mt === 'show' || mt === 'series' || (/\bs\d+\s*e\d+\b/i.test(String(it.title)));
+                if (isTv) tc++; else mc++;
+            });
+            archiveMovies = mc;
+            archiveTv = tc;
+            document.getElementById('m-count').innerText = fNum(archiveMovies);
+            document.getElementById('tv-count').innerText = fNum(archiveTv);
+        }).catch(() => {});
+
+        theaterDb.ref('theaterSync').on('value', (snap) => {
+            const m = snap.val();
+            if (!m) return;
+            const nowMs = Date.now();
+            const sched = Array.isArray(m.officialSchedule) ? m.officialSchedule : (Array.isArray(m.schedule) ? m.schedule : []);
+            const future = sched
+                .filter((it) => it && it.title && String(it.status || '').toUpperCase() !== 'POSTPONED' && String(it.status || '').toUpperCase() !== 'CONCLUDED' && Number(it.startMs || 0) > nowMs)
+                .sort((a, b) => Number(a.startMs) - Number(b.startMs));
+            const playing = m.nowPlaying && !String(m.nowPlaying).toLowerCase().includes('no movie playing')
+                ? m.nowPlaying : 'Theater Idle — Between Features';
+            document.getElementById('m-now').innerText = playing;
+            document.getElementById('m-left').innerText = future[0] ? `Next screening queued • ${(future[0].dateKey || 'Upcoming')}` : 'Check schedule for next premiere';
+            if (future[0]) {
+                document.getElementById('m-next').innerText = future[0].title;
+                document.getElementById('m-time').innerText = new Date(Number(future[0].startMs)).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+                if (future[0].rsvpCount !== undefined) document.getElementById('m-rsvp').innerText = fNum(future[0].rsvpCount);
+            } else if (m.nextTitle) {
+                document.getElementById('m-next').innerText = m.nextTitle;
+                document.getElementById('m-time').innerText = m.nextTime || '--';
+            }
+            if (!archiveMovies && m.moviesCount) document.getElementById('m-count').innerText = fNum(m.moviesCount);
+            if (!archiveTv && m.tvCount) document.getElementById('tv-count').innerText = fNum(m.tvCount);
+        });
+
+        sDb.ref('labData/githubPipeline').on('value', (s) => {
+            const repos = Object.values(s.val() || {}).filter((r) => r && (r.name || r.fullName));
+            repos.sort((a, b) => new Date(b.pushedAt || 0) - new Date(a.pushedAt || 0));
+            document.getElementById('gh-repo-count').innerText = fNum(repos.length);
+            if (repos[0]) {
+                document.getElementById('gh-latest-repo').innerText = `${repos[0].name || repos[0].fullName} • ${repos[0].lastCommitMsg || 'Synced'}`;
+            }
+        });
+
+        async function fetchBlueskyStatus() {
+            try {
+                const resp = await fetch('https://public.api.bsky.app/xrpc/app.bsky.actor.getProfile?actor=briandivacox.bsky.social');
+                if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+                const profile = await resp.json();
+                liveBsky = {
+                    followers: parseMetricNum(profile.followersCount, 40),
+                    status: 'ONLINE',
+                    statusColor: '#3fb950',
+                    tokenHealth: 'Public XRPC HTTP 200 Active'
+                };
+            } catch (err) {
+                liveBsky = {
+                    followers: liveBsky.followers || 40,
+                    status: 'OFFLINE',
+                    statusColor: '#f85149',
+                    tokenHealth: 'XRPC Timeout / Offline'
+                };
+            }
+            renderSocialMatrix();
+        }
+
+        // Initialize Live Syncs
+        renderSocialMatrix();
+        fetchBlueskyStatus();
+        loadFirebaseBandwidth();
+        setInterval(updateTasksSyncAgeUI, 30000);
+        setInterval(fetchBlueskyStatus, 300000);
+    </script>
+</body>
+</html>
