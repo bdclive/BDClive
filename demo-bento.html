@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BDC LIVE v10.3.1 — Option A Bento Preview</title>
+    <title>BDC LIVE v10.3.2 — Option A Bento Preview</title>
     <meta name="description" content="Option A Asymmetric Bento Telemetry Grid preview featuring live Social Matrix token monitoring and real-time BDC Live telemetry.">
     <meta name="theme-color" content="#070a10">
     <link rel="icon" type="image/svg+xml" href="./icon-192.svg">
@@ -702,7 +702,7 @@
                     <i class="fa-solid fa-layer-group" style="color: var(--accent-cyan);"></i>
                     <span>BDC LIVE</span>
                 </h1>
-                <span class="pill pill-version">v10.3.1</span>
+                <span class="pill pill-version">v10.3.2</span>
                 <span class="pill pill-preview">OPTION A PREVIEW • SOCIAL MATRIX</span>
             </div>
             <div class="topbar-actions">
@@ -1510,25 +1510,44 @@
                 ? m.nowPlaying : 'Theater Idle — Between Features';
             document.getElementById('m-now').innerText = playing;
             document.getElementById('m-left').innerText = future[0] ? `Next screening queued • ${(future[0].dateKey || 'Upcoming')}` : 'Check schedule for next premiere';
+            const normTitle = (t) => String(t || '').replace(/^[🎬🎥📽️🍿✨▶\s]+/, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+            const getTicketTotal = (title) => {
+                const tcMap = m.ticketCounts;
+                if (!tcMap || typeof tcMap !== 'object' || !title) return 0;
+                const clean = String(title).replace(/^[🎬🎥📽️🍿✨▶\s]+/, '').trim();
+                const sanitized = clean.replace(/[.#$\[\]/]/g, '_');
+                const direct = tcMap[title] || tcMap[clean] || tcMap[sanitized];
+                let entry = (direct && typeof direct === 'object') ? direct : null;
+                if (!entry) {
+                    const tNorm = normTitle(title);
+                    for (const [k, v] of Object.entries(tcMap)) {
+                        if (!v || typeof v !== 'object') continue;
+                        const vNorm = normTitle(v.title || k);
+                        if (tNorm && vNorm && (tNorm === vNorm || tNorm.includes(vNorm) || vNorm.includes(tNorm))) {
+                            entry = v;
+                            break;
+                        }
+                    }
+                }
+                const parsed = entry ? Number(entry.total) : NaN;
+                return (!isNaN(parsed) && parsed >= 0) ? parsed : 0;
+            };
             if (future[0]) {
                 document.getElementById('m-next').innerText = future[0].title;
                 document.getElementById('m-time').innerText = new Date(Number(future[0].startMs)).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-                const normTitle = (t) => String(t || '').replace(/^[🎬🎥📽️🍿✨▶\s]+/, '').toLowerCase().replace(/[^a-z0-9]/g, '');
                 const fNorm = normTitle(future[0].title);
                 const mNorm = normTitle(m.nextTitle);
                 const schedRsvp = (future[0].rsvpCount !== undefined && !isNaN(Number(future[0].rsvpCount))) ? Number(future[0].rsvpCount) : null;
                 const topRsvp = (m.rsvpCount !== undefined && !isNaN(Number(m.rsvpCount))) ? Number(m.rsvpCount) : null;
-                if (topRsvp !== null && fNorm && mNorm && (fNorm === mNorm || fNorm.includes(mNorm) || mNorm.includes(fNorm))) {
-                    document.getElementById('m-rsvp').innerText = fNum(Math.max(schedRsvp !== null ? schedRsvp : 0, topRsvp));
-                } else if (schedRsvp !== null) {
-                    document.getElementById('m-rsvp').innerText = fNum(schedRsvp);
-                } else if (topRsvp !== null) {
-                    document.getElementById('m-rsvp').innerText = fNum(topRsvp);
-                }
+                const ticketTotal = getTicketTotal(future[0].title);
+                const matchingTop = (topRsvp !== null && fNorm && mNorm && (fNorm === mNorm || fNorm.includes(mNorm) || mNorm.includes(fNorm))) ? topRsvp : 0;
+                document.getElementById('m-rsvp').innerText = fNum(Math.max(schedRsvp || 0, matchingTop || 0, ticketTotal || 0));
             } else if (m.nextTitle) {
                 document.getElementById('m-next').innerText = m.nextTitle;
                 document.getElementById('m-time').innerText = m.nextTime || '--';
-                if (m.rsvpCount !== undefined) document.getElementById('m-rsvp').innerText = fNum(m.rsvpCount);
+                const ticketTotal = getTicketTotal(m.nextTitle);
+                const topRsvp = (m.rsvpCount !== undefined && !isNaN(Number(m.rsvpCount))) ? Number(m.rsvpCount) : 0;
+                document.getElementById('m-rsvp').innerText = fNum(Math.max(topRsvp, ticketTotal));
             }
             if (!archiveMovies && m.moviesCount) document.getElementById('m-count').innerText = fNum(m.moviesCount);
             if (!archiveTv && m.tvCount) document.getElementById('tv-count').innerText = fNum(m.tvCount);

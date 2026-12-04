@@ -1,3 +1,10 @@
+## [10.3.2] - 2026-12-03
+- Wired per-movie ticketCounts into live Theater RSVP counter.
+- Combined Event Tickets, Button Tickets, and Discord RSVPs cleanly.
+- Prevented double-counting using per-movie maximum RSVP resolution.
+- Upgraded web dashboard suite cleanly to version 10.3.2.
+- Passed all automated headless Chrome verification test suites.
+
 ## [10.3.1] - 2026-12-03
 - Fixed live Theater RSVP count during active movie screenings.
 - Prevented stale zero schedule entries from hiding live RSVPs.

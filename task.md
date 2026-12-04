@@ -47,3 +47,13 @@
 - [x] Run `scripts/verify_version_sync.mjs` and automated headless Chrome (`puppeteer-core`) tests across `index.html`, `demo-bento.html`, and `New.html` (`375px`, `768px`, `1280px`)
 - [x] Execute full Central Command Clean House Protocol across local and `\\BDC-CC` (and rebuild `\\BDC-CC\Users\Brian\Downloads\BDC_Central_Command_Transfer_Package.zip`, never touching `\\DESKTOP-1CC6J72`)
 - [x] Close all background processes/servers, commit with `v10.3.1 : ...` + `Mini Summary:`, push to `origin main`, and check `\\BDC-CC` restart status
+
+# Task List: Wire `theaterSync/ticketCounts` into BDC Live RSVP Counter (v10.3.2)
+
+- [x] Inspect `index.html`, `New.html`, `demo-bento.html`, `sw.js`, `VERSION.json`, `CHANGELOG.md`, and `backups/`
+- [x] Create formal `implementation_plan.md` and initialize `v10.3.2` checklist in `task.md`
+- [x] Clean house in `backups/` (maintain strictly <= 2 backups) and create pre-change backup before editing
+- [x] Wire `THEATER_STATE.ticketCounts` caching and `resolveUpcomingRsvp()` lookup/combination in `index.html`, `New.html`, and `demo-bento.html`
+- [x] Bump BDC Live from `v10.3.1` to `v10.3.2` across `VERSION.json`, `index.html`, `demo-bento.html`, `New.html`, `sw.js`, and `CHANGELOG.md` (<= 10 words/bullet)
+- [x] Run `scripts/verify_version_sync.mjs` and automated headless Chrome (`puppeteer-core`) verification (`index.html`, `New.html`, `demo-bento.html` at 375/768/1280px)
+- [x] Clean up all background processes/servers, commit (`v10.3.2 : ...` + `Mini Summary:`), push to `origin main`, and close all tasks

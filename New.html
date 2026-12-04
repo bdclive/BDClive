@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BDC LIVE v10.3.1</title>
+    <title>BDC LIVE v10.3.2</title>
     <!-- Open Graph & Social Preview Meta Tags -->
     <meta property="og:type" content="website">
-    <meta property="og:title" content="BDC LIVE v10.3.1">
+    <meta property="og:title" content="BDC LIVE v10.3.2">
     <meta property="og:description" content="Real-time statistics, streaming telemetry, theater sync, and multi-platform command center.">
     <meta property="og:image" content="./bdclive_banner.jpg">
     <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:title" content="BDC LIVE v10.3.1">
+    <meta property="twitter:title" content="BDC LIVE v10.3.2">
     <meta property="twitter:description" content="Real-time statistics, streaming telemetry, theater sync, and multi-platform command center.">
     <meta property="twitter:image" content="./bdclive_banner.jpg">
     <!-- PWA Manifest & Mobile Web App Meta Tags -->
@@ -749,7 +749,7 @@
                 <div style="display: flex; align-items: center; gap: 12px;">
                     <i class="fa-solid fa-ticket" style="font-size: 24px; color: #ff7b00;"></i>
                     <div>
-                        <h3 style="margin: 0; color: #ffffff; font-size: 18px; font-weight: 800; letter-spacing: 0.5px;">Ticket Alerts System — Support Desk <span style="font-family: monospace; font-size: 12px; color: var(--accent-cyan); background: #1f293d; padding: 2px 7px; border-radius: 6px; border: 1px solid #303e5c;">v10.3.1</span></h3>
+                        <h3 style="margin: 0; color: #ffffff; font-size: 18px; font-weight: 800; letter-spacing: 0.5px;">Ticket Alerts System — Support Desk <span style="font-family: monospace; font-size: 12px; color: var(--accent-cyan); background: #1f293d; padding: 2px 7px; border-radius: 6px; border: 1px solid #303e5c;">v10.3.2</span></h3>
                         <span style="font-size: 12px; color: #8b949e;">Whiteout Survival & Central Command • Live Audio & Push Alerts</span>
                     </div>
                 </div>
@@ -3222,6 +3222,7 @@
             schedule: [],
             officialSchedule: [],
             rsvpSchedule: [],
+            ticketCounts: {},
             publishedMonths: {},
             lastTheaterSyncRaw: null,
             rawSyncMoviesCount: 0,
@@ -3403,6 +3404,10 @@
         function processTheaterSync(m, source) {
             if (!m) return;
 
+            if (m.ticketCounts && typeof m.ticketCounts === 'object') {
+                THEATER_STATE.ticketCounts = m.ticketCounts;
+            }
+
             if (source === 'theaterDb') {
                 THEATER_STATE.lastTheaterSyncRaw = m;
                 if (m.publishedMonths && typeof m.publishedMonths === 'object') {
@@ -3579,7 +3584,7 @@
             THEATER_STATE.targetShowDate = nextShowDate;
             THEATER_STATE.nextTime = nextShowDate ? nextShowDate.getTime() : (m.nextTime || null);
 
-            // Dynamic per-movie RSVP resolution across officialSchedule, rsvpSchedule, and m.schedule
+            // Dynamic per-movie RSVP resolution across officialSchedule, rsvpSchedule, m.schedule, and ticketCounts
             const resolveUpcomingRsvp = (movieTitle, candidateItem) => {
                 const targetNorm = normalizeTheaterTitle(movieTitle);
                 const titlesMatch = (a, b) => {
@@ -3607,28 +3612,53 @@
                     }
                 }
 
+                // Look up per-movie combined ticketCounts (Event Tickets + Get a Ticket Button Tickets)
+                let ticketTotal = 0;
+                const tcMap = THEATER_STATE.ticketCounts;
+                if (tcMap && typeof tcMap === 'object' && movieTitle) {
+                    const cleanMovie = String(movieTitle).replace(/^[🎬🎥📽️🍿✨▶\s]+/, '').trim();
+                    const sanitizedKey = cleanMovie.replace(/[.#$\[\]/]/g, '_');
+                    const directEntry = tcMap[movieTitle] || tcMap[cleanMovie] || tcMap[sanitizedKey];
+                    let matchedEntry = (directEntry && typeof directEntry === 'object') ? directEntry : null;
+                    if (!matchedEntry && targetNorm) {
+                        for (const [k, v] of Object.entries(tcMap)) {
+                            if (!v || typeof v !== 'object') continue;
+                            if (normalizeTheaterTitle(v.title || k) === targetNorm) {
+                                matchedEntry = v;
+                                break;
+                            }
+                        }
+                    }
+                    if (!matchedEntry) {
+                        for (const [k, v] of Object.entries(tcMap)) {
+                            if (!v || typeof v !== 'object') continue;
+                            if (titlesMatch(v.title || k, movieTitle)) {
+                                matchedEntry = v;
+                                break;
+                            }
+                        }
+                    }
+                    if (matchedEntry) {
+                        const parsed = Number(matchedEntry.total);
+                        if (!isNaN(parsed) && parsed >= 0) {
+                            ticketTotal = parsed;
+                        }
+                    }
+                }
+
                 const topRsvp = (m.rsvpCount !== undefined && !isNaN(Number(m.rsvpCount)))
                     ? Number(m.rsvpCount)
                     : ((m.discordRsvp !== undefined && !isNaN(Number(m.discordRsvp))) ? Number(m.discordRsvp) : null);
 
-                // When m.nextTitle matches movieTitle, never let a stale 0 in schedule entries override live m.rsvpCount
-                if (topRsvp !== null && m.nextTitle && titlesMatch(m.nextTitle, movieTitle)) {
-                    return Math.max(schedRsvp !== null ? schedRsvp : 0, topRsvp);
-                }
-                if (schedRsvp !== null) {
-                    if (schedRsvp === 0 && THEATER_STATE.sDbRsvpCount !== null && THEATER_STATE.sDbNextTitle && titlesMatch(THEATER_STATE.sDbNextTitle, movieTitle)) {
-                        return Math.max(schedRsvp, THEATER_STATE.sDbRsvpCount);
-                    }
-                    return schedRsvp;
-                }
-                if (topRsvp !== null) {
-                    return topRsvp;
-                }
-                if (THEATER_STATE.sDbRsvpCount !== null && THEATER_STATE.sDbNextTitle && titlesMatch(THEATER_STATE.sDbNextTitle, movieTitle)) {
-                    return THEATER_STATE.sDbRsvpCount;
-                }
-                return 0;
+                const topMatches = Boolean(topRsvp !== null && (!m.nextTitle ? (schedRsvp === null) : titlesMatch(m.nextTitle, movieTitle)));
+                const matchingTopRsvp = topMatches ? topRsvp : 0;
+                const matchingSdbRsvp = (THEATER_STATE.sDbRsvpCount !== null && THEATER_STATE.sDbNextTitle && titlesMatch(THEATER_STATE.sDbNextTitle, movieTitle))
+                    ? THEATER_STATE.sDbRsvpCount
+                    : 0;
+
+                return Math.max(schedRsvp || 0, matchingTopRsvp || 0, matchingSdbRsvp || 0, ticketTotal || 0);
             };
+            window.resolveUpcomingRsvp = resolveUpcomingRsvp;
 
             THEATER_STATE.upcomingRsvp = resolveUpcomingRsvp(nextMovie, scheduleNext);
             const rsvpEl = document.getElementById('m-rsvp');
@@ -4003,7 +4033,7 @@
             }
         }
 
-        const CURRENT_APP_VERSION = 'v10.3.1';
+        const CURRENT_APP_VERSION = 'v10.3.2';
         window.CURRENT_APP_VERSION = CURRENT_APP_VERSION;
         let isDeployingLive = false;
         let pendingRemoteVersion = null;
