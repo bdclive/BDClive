@@ -7,12 +7,12 @@
 
 ## Central Command "Clean House" Protocol
 - Every time Central Command is updated, bumped, or deployed:
-  1. Purge all superseded version files (`.pyw` / `.py`) from `BDC_Central_Command` and the authoritative remote network destinations (`\\BDC-CC\Users\Brian\Desktop\BDC_Central_Command\` and `\\BDC-CC\Users\Brian\Desktop\BDC_Central_Command\BDC_Social\`).
+  1. Purge all superseded version files (`.pyw` / `.py`) from `BDC_Central_Command` and the authoritative remote network destinations (`\\DESKTOP-1CC6J72\Users\Brian\Documents\BDC_Central_Command\` and `\\DESKTOP-1CC6J72\Users\Brian\Documents\BDC_Central_Command\BDC_Social\`).
   2. Flush and purge all stale `__pycache__` directories across both local and network paths.
   3. Delete obsolete remote desktop shortcuts (e.g. `BDC Central Command vX.X.XX.lnk`) and generate the updated shortcut pointing to `Start_Central_Command.bat`.
   4. Ensure all batch launchers (`Start_Central_Command.bat`, `Run_Debug_Console.bat`) use dynamic version discovery and are synchronized across local and network destinations.
-  5. Keep the Desktop clean with exactly the 2 primary shortcuts: `BDC Central Command.lnk` (pointing to the master control panel/server) and `BDC Ticket Alert Communicator.lnk` (pointing to the ticket desk) on all desktops with `central_command_icon.ico`. Remove redundant or versioned shortcut duplicates.
-  6. Update `BDC_Central_Command_Transfer_Package.zip` in `\\BDC-CC\Users\Brian\Downloads\`.
+  5. Keep the Desktop (`\\DESKTOP-1CC6J72\Users\Brian\OneDrive\Desktop\`) clean with exactly the 2 primary shortcuts: `BDC Central Command.lnk` (pointing to the master control panel/server) and `BDC Ticket Alert Communicator.lnk` (pointing to the ticket desk) on all desktops with `central_command_icon.ico`. Remove redundant or versioned shortcut duplicates.
+  6. Update `BDC_Central_Command_Transfer_Package.zip` in `\\DESKTOP-1CC6J72\Users\Brian\Downloads\`.
 
 ## Mandatory Pre-Delivery Verification & Testing Protocol
 - NEVER report completion, declare a task done, or ask the user to test until an automated verification script has programmatically tested the changes.
