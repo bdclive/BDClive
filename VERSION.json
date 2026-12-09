@@ -1,6 +1,6 @@
 {
   "name": "BDC Ecosystem Master Version Registry",
-  "lastUpdated": "2026-12-03T19:50:00-08:00",
+  "lastUpdated": "2026-12-09T14:46:00-08:00",
   "components": {
     "bdc_central_command_desktop": "1.1.48",
     "daemons": {
@@ -16,9 +16,10 @@
       "cliFile": "Threads_Bridge/threads_bridge_cli_v1.0.59_(terminal).py"
     },
     "bdclive_web_dashboard": {
-      "version": "10.3.2",
+      "version": "10.3.3",
       "repository": "https://github.com/bdclive/BDClive",
       "latestChanges": [
+        "v10.3.3: Prioritized active running bots over background per-bot cooldown holds in GateKeeper & Bot Radar, plus fixed Platform Audit status handling",
         "v10.3.2: Wired theaterSync/ticketCounts into Brian's Theater RSVP counter combining Event Tickets, Button Tickets, and reactions",
         "v10.3.1: Fixed Brian's Theater live RSVP counter dropping emoji reactions while another movie plays",
         "v10.3.0: Rolled web dashboard suite from v10.2.164 to v10.3.0 under strict .99 patch rollover policy",

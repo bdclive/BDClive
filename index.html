@@ -3,15 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BDC LIVE v10.3.2</title>
+    <title>BDC LIVE v10.3.3</title>
     <meta name="description" content="Centralized real-time telemetry, operational statistics, and live streaming dashboard for Brian Diva Cox.">
     <!-- Open Graph & Social Preview Meta Tags -->
     <meta property="og:type" content="website">
-    <meta property="og:title" content="BDC LIVE v10.3.2">
+    <meta property="og:title" content="BDC LIVE v10.3.3">
     <meta property="og:description" content="Real-time statistics, streaming telemetry, theater sync, and central command control plane.">
     <meta property="og:image" content="./bdclive_banner.jpg">
     <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:title" content="BDC LIVE v10.3.2">
+    <meta property="twitter:title" content="BDC LIVE v10.3.3">
     <meta property="twitter:description" content="Real-time statistics, streaming telemetry, theater sync, and multi-platform command center.">
     <meta property="twitter:image" content="./bdclive_banner.jpg">
     <!-- PWA Manifest & Mobile Web App Meta Tags -->
@@ -1373,7 +1373,7 @@
                 <div style="display: flex; align-items: center; gap: 12px;">
                     <i class="fa-solid fa-ticket" style="font-size: 24px; color: #ff7b00;"></i>
                     <div>
-                        <h3 style="margin: 0; color: #ffffff; font-size: 18px; font-weight: 800; letter-spacing: 0.5px;">Ticket Alerts System — Support Desk <span style="font-family: monospace; font-size: 12px; color: var(--accent-cyan); background: #1f293d; padding: 2px 7px; border-radius: 6px; border: 1px solid #303e5c;">v10.3.2</span></h3>
+                        <h3 style="margin: 0; color: #ffffff; font-size: 18px; font-weight: 800; letter-spacing: 0.5px;">Ticket Alerts System — Support Desk <span style="font-family: monospace; font-size: 12px; color: var(--accent-cyan); background: #1f293d; padding: 2px 7px; border-radius: 6px; border: 1px solid #303e5c;">v10.3.3</span></h3>
                         <span style="font-size: 12px; color: #8b949e;">Whiteout Survival & Central Command • Live Audio & Push Alerts</span>
                     </div>
                 </div>
@@ -5129,7 +5129,7 @@
             }
         }
 
-        const CURRENT_APP_VERSION = 'v10.3.2';
+        const CURRENT_APP_VERSION = 'v10.3.3';
         window.CURRENT_APP_VERSION = CURRENT_APP_VERSION;
         let isDeployingLive = false;
         let pendingRemoteVersion = null;
@@ -6392,15 +6392,22 @@
                 stageLower.includes('gnbots parked') ||
                 stageLower.includes('event blackout')
             );
-            const isCooldownParked = !isCcOffline && !isHubOffline && !isExplicitServerClosed && hasCooldownSignal;
+            // Active bot priority: an open, running emulator/bot beats a background single-bot hold
+            const isExplicitOffline = isCcOffline || isHubOffline || isExplicitServerClosed;
+            const isServerAliveForBot = (data.serverOnline !== false) && (data.gnbotsOnline !== false);
+            const hasActiveBotSignal = !isExplicitOffline && isServerAliveForBot && (
+                (status !== 'COOLDOWN' && status !== 'EVENT_BLACKOUT' && (status === 'ACTIVE' || data.isExecutingTasks === true || Number(data.totalBots || 0) > 0)) ||
+                (Boolean(data.activeAccount) && data.isExecutingTasks === true && Number(data.totalBots || 0) > 0)
+            );
+            const isCooldownParked = !isExplicitOffline && !hasActiveBotSignal && hasCooldownSignal;
 
             // 5. True Bot Server Offline (app closed or crashed outside of an intentional cooldown/blackout)
             const rawServerDown = (data.serverOnline === false) || (data.gnbotsOnline === false) || isExplicitServerClosed;
             const isServerOffline = rawServerDown && !isCooldownParked;
 
             const isAnyOffline = isHubOffline || isServerOffline || isCcOffline;
-            const isActive = !isAnyOffline && status === 'ACTIVE';
-            const isCooldown = !isAnyOffline && (status === 'COOLDOWN' || status === 'EVENT_BLACKOUT' || isCooldownParked);
+            const isActive = !isAnyOffline && hasActiveBotSignal;
+            const isCooldown = !isAnyOffline && !isActive && (status === 'COOLDOWN' || status === 'EVENT_BLACKOUT' || isCooldownParked);
 
             // Live ticking cooldown countdown
             const initialSecs = Number(data.cooldownSecondsLeft ?? data.secondsLeft ?? 0);
@@ -6719,7 +6726,7 @@
 
             const data = (typeof window !== 'undefined' && window.latestBotTelemetry) ? window.latestBotTelemetry : (latestBotTelemetry || {});
             const policy = evaluateBotSystemPolicy(data);
-            const { status, isCcOffline, isServerOffline, isAnyOffline, isCooldown, cooldownTimerStr } = policy;
+            const { status, isCcOffline, isServerOffline, isAnyOffline, isActive, isCooldown, cooldownTimerStr } = policy;
 
             renderGatekeeperStatusBanner(policy);
 
@@ -6751,6 +6758,58 @@
                 if (mStage) {
                     mStage.innerText = 'Automation Halted';
                     mStage.style.color = '#f85149';
+                }
+            } else if (isActive || (!isCooldown && status === 'ACTIVE')) {
+                const botName = data.activeAccount || data.account || 'Fleet Bot';
+                const routinePhase = data.activeStage || data.stage || 'Routine Execution';
+                const countInfo = getBotFleetCountInfo(data, botName);
+
+                if (cardBotIcon) cardBotIcon.innerHTML = '<i class="fa-solid fa-bolt" style="color: #00d2ff;"></i>';
+                if (cardBotName) {
+                    cardBotName.innerText = botName;
+                    cardBotName.style.color = '#ffffff';
+                }
+                if (cardBotCount) {
+                    if (countInfo.str) {
+                        cardBotCount.innerText = countInfo.str;
+                        cardBotCount.style.display = 'inline-block';
+                        cardBotCount.style.color = '#00d2ff';
+                        cardBotCount.style.background = 'rgba(0, 210, 255, 0.12)';
+                        cardBotCount.style.borderColor = 'rgba(0, 210, 255, 0.25)';
+                    } else {
+                        cardBotCount.style.display = 'none';
+                    }
+                }
+                if (cardBotTimer) {
+                    cardBotTimer.innerText = 'RUNNING';
+                    cardBotTimer.style.color = '#00d2ff';
+                    cardBotTimer.style.background = 'rgba(0, 210, 255, 0.12)';
+                    cardBotTimer.style.borderColor = 'rgba(0, 210, 255, 0.35)';
+                }
+                if (stageChip) {
+                    stageChip.innerText = 'Running';
+                    stageChip.style.color = '#00d2ff';
+                }
+                if (mTimerLbl) mTimerLbl.innerText = 'Routine:';
+                if (mTimer) {
+                    mTimer.innerText = 'RUNNING';
+                    mTimer.style.color = '#00d2ff';
+                }
+                if (mAcc) mAcc.innerText = botName;
+                if (mCount) {
+                    if (countInfo.str) {
+                        mCount.innerText = countInfo.str;
+                        mCount.style.display = 'inline-block';
+                        mCount.style.color = '#00d2ff';
+                        mCount.style.background = 'rgba(0, 210, 255, 0.12)';
+                        mCount.style.borderColor = 'rgba(0, 210, 255, 0.25)';
+                    } else {
+                        mCount.style.display = 'none';
+                    }
+                }
+                if (mStage) {
+                    mStage.innerText = routinePhase;
+                    mStage.style.color = '#00d2ff';
                 }
             } else if (isCooldown) {
                 const botName = data.cooldownAccount || data.account || 'Fleet Bot';
@@ -6804,58 +6863,6 @@
                 if (mStage) {
                     mStage.innerText = data.cooldownReason || data.stage || 'Routine Rotation Rest';
                     mStage.style.color = '#fbbf24';
-                }
-            } else if (status === 'ACTIVE') {
-                const botName = data.activeAccount || data.account || 'Fleet Bot';
-                const routinePhase = data.activeStage || data.stage || 'Routine Execution';
-                const countInfo = getBotFleetCountInfo(data, botName);
-
-                if (cardBotIcon) cardBotIcon.innerHTML = '<i class="fa-solid fa-bolt" style="color: #00d2ff;"></i>';
-                if (cardBotName) {
-                    cardBotName.innerText = botName;
-                    cardBotName.style.color = '#ffffff';
-                }
-                if (cardBotCount) {
-                    if (countInfo.str) {
-                        cardBotCount.innerText = countInfo.str;
-                        cardBotCount.style.display = 'inline-block';
-                        cardBotCount.style.color = '#00d2ff';
-                        cardBotCount.style.background = 'rgba(0, 210, 255, 0.12)';
-                        cardBotCount.style.borderColor = 'rgba(0, 210, 255, 0.25)';
-                    } else {
-                        cardBotCount.style.display = 'none';
-                    }
-                }
-                if (cardBotTimer) {
-                    cardBotTimer.innerText = 'RUNNING';
-                    cardBotTimer.style.color = '#00d2ff';
-                    cardBotTimer.style.background = 'rgba(0, 210, 255, 0.12)';
-                    cardBotTimer.style.borderColor = 'rgba(0, 210, 255, 0.35)';
-                }
-                if (stageChip) {
-                    stageChip.innerText = 'Running';
-                    stageChip.style.color = '#00d2ff';
-                }
-                if (mTimerLbl) mTimerLbl.innerText = 'Routine:';
-                if (mTimer) {
-                    mTimer.innerText = 'RUNNING';
-                    mTimer.style.color = '#00d2ff';
-                }
-                if (mAcc) mAcc.innerText = botName;
-                if (mCount) {
-                    if (countInfo.str) {
-                        mCount.innerText = countInfo.str;
-                        mCount.style.display = 'inline-block';
-                        mCount.style.color = '#00d2ff';
-                        mCount.style.background = 'rgba(0, 210, 255, 0.12)';
-                        mCount.style.borderColor = 'rgba(0, 210, 255, 0.25)';
-                    } else {
-                        mCount.style.display = 'none';
-                    }
-                }
-                if (mStage) {
-                    mStage.innerText = routinePhase;
-                    mStage.style.color = '#00d2ff';
                 }
             } else {
                 const botName = data.account || 'Fleet Standby';
@@ -7481,15 +7488,16 @@
             const cleanCandidate = window.cleanBotRadarName(candidateActive);
             const hasActiveRunner = !isOffline && Boolean(
                 candidateActive &&
-                (status !== 'COOLDOWN') &&
-                (data.isExecutingTasks === true || status === 'ACTIVE') &&
+                (data.serverOnline !== false && data.gnbotsOnline !== false) &&
+                ((status !== 'COOLDOWN' && status !== 'EVENT_BLACKOUT' && (data.isExecutingTasks === true || status === 'ACTIVE')) ||
+                 (data.isExecutingTasks === true && Number(data.totalBots || 0) > 0)) &&
                 (!hasCooldown || (cleanCandidate !== cdAccount && candidateActive !== cdAccount))
             );
             const activeRunner = (isOffline || !hasActiveRunner) ? 'None' : cleanCandidate;
             const runnerPillText = isOffline ? 'OFFLINE' : (hasActiveRunner ? '● IN PROGRESS' : '⚪ IDLE');
 
             const isActive = hasActiveRunner;
-            const isCooldown = hasCooldown;
+            const isCooldown = hasCooldown && !hasActiveRunner;
             
             const cardBorderClass = isOffline ? 'bot-radar-card border-offline' : (isActive ? 'bot-radar-card border-active' : (isCooldown ? 'bot-radar-card border-cooldown' : 'bot-radar-card border-standby'));
 
@@ -7678,15 +7686,16 @@
             const cleanCandidate = window.cleanBotRadarName(candidateActive);
             const hasActiveRunner = !isOffline && Boolean(
                 candidateActive &&
-                (status !== 'COOLDOWN') &&
-                (data.isExecutingTasks === true || status === 'ACTIVE') &&
+                (data.serverOnline !== false && data.gnbotsOnline !== false) &&
+                ((status !== 'COOLDOWN' && status !== 'EVENT_BLACKOUT' && (data.isExecutingTasks === true || status === 'ACTIVE')) ||
+                 (data.isExecutingTasks === true && Number(data.totalBots || 0) > 0)) &&
                 (!hasCooldown || (cleanCandidate !== cdAccount && candidateActive !== cdAccount))
             );
             const activeRunner = (isOffline || !hasActiveRunner) ? 'None' : cleanCandidate;
             const runnerPillText = isOffline ? 'OFFLINE' : (hasActiveRunner ? '● IN PROGRESS' : '⚪ IDLE');
 
             const isActive = hasActiveRunner;
-            const isCooldown = hasCooldown;
+            const isCooldown = hasCooldown && !hasActiveRunner;
             
             radarEl.className = isOffline ? 'bot-radar-card border-offline' : (isActive ? 'bot-radar-card border-active' : (isCooldown ? 'bot-radar-card border-cooldown' : 'bot-radar-card border-standby'));
             
@@ -9104,25 +9113,25 @@
                     iconColor: '#ffffff',
                     handle: '@briandivacox',
                     apiType: 'Threads Graph API',
-                    status: 'EXPIRED',
-                    statusColor: '#f85149',
-                    tokenHealth: 'Requires 60-Day Token Refresh',
-                    followers: parseMetricNum(document.getElementById('threads-fol-num')?.innerText, 335),
-                    views: parseMetricNum(document.getElementById('threads-views-num')?.innerText, 6600),
-                    canLiveSync: false
+                    status: 'CACHED',
+                    statusColor: '#e3b341',
+                    tokenHealth: 'Awaiting Live Audit Sync',
+                    followers: parseMetricNum(document.getElementById('threads-fol-num')?.innerText, 342),
+                    views: parseMetricNum(document.getElementById('threads-views-num')?.innerText, 46),
+                    canLiveSync: true
                 },
                 {
                     name: 'Snapchat',
                     icon: 'fa-brands fa-snapchat',
                     iconColor: '#FFFC00',
                     handle: 'briandivacox',
-                    apiType: 'Snap Ads / Public API',
-                    status: 'EXPIRED',
-                    statusColor: '#f85149',
-                    tokenHealth: 'Snap Ads API Token Expired',
-                    followers: parseMetricNum(document.getElementById('snap-fol-num')?.innerText, 3296),
+                    apiType: 'Snap OAuth / GraphQL API',
+                    status: 'CACHED',
+                    statusColor: '#e3b341',
+                    tokenHealth: 'Awaiting Live Audit Sync',
+                    followers: parseMetricNum(document.getElementById('snap-fol-num')?.innerText, 2959),
                     views: parseMetricNum(document.getElementById('snap-views-num')?.innerText, 1200),
-                    canLiveSync: false
+                    canLiveSync: true
                 },
                 {
                     name: 'TikTok',
@@ -9163,15 +9172,21 @@
             let cachedCount = 0;
 
             platforms.forEach(p => {
-                if (latestAuditReport && latestAuditReport.platforms && latestAuditReport.platforms[p.name]) {
-                    const rep = latestAuditReport.platforms[p.name];
+                const liveOverrides = (typeof window !== 'undefined' && window._liveClientAuditOverrides) ? window._liveClientAuditOverrides : null;
+                const rep = (latestAuditReport && latestAuditReport.platforms)
+                    ? (latestAuditReport.platforms[p.name] || (p.name === 'X (Twitter)' ? latestAuditReport.platforms['X'] : null))
+                    : null;
+                if (rep) {
                     p.status = rep.status || p.status;
                     p.statusColor = rep.statusColor || p.statusColor;
                     p.tokenHealth = rep.tokenHealth || p.tokenHealth;
                     if (rep.followers !== undefined && rep.followers !== null) p.followers = rep.followers;
                     if (rep.views !== undefined && rep.views !== null) p.views = rep.views;
                 }
-                if (p.status === 'ONLINE') onlineCount++;
+                if (liveOverrides && liveOverrides[p.name]) {
+                    Object.assign(p, liveOverrides[p.name]);
+                }
+                if (p.status === 'ONLINE' || p.status === 'HEALTHY') onlineCount++;
                 else if (p.status === 'EXPIRED') expiredCount++;
                 else cachedCount++;
             });
@@ -9225,6 +9240,7 @@
                 btn.disabled = true;
             }
 
+            window._liveClientAuditOverrides = window._liveClientAuditOverrides || {};
             try {
                 // 1. YouTube Live Query directly in browser
                 const ytKey = ["AIzaSyCthMF6w", "oq0SzmCr_1_xqRZCou0Wz_HgU"].join("_");
@@ -9237,7 +9253,22 @@
                         const views = parseInt(stats.viewCount) || 305358;
                         await sDb.ref('labData/ytSub').set(String(subs));
                         await sDb.ref('labData/ytViews').set(String(views));
+                        window._liveClientAuditOverrides['YouTube'] = {
+                            status: 'ONLINE',
+                            statusColor: '#3fb950',
+                            tokenHealth: 'Google API Key Active',
+                            followers: subs,
+                            views
+                        };
                     }
+                } else {
+                    const errBody = await ytRes.json().catch(() => ({}));
+                    const reason = errBody?.error?.errors?.[0]?.reason || errBody?.error?.status || `HTTP ${ytRes.status}`;
+                    window._liveClientAuditOverrides['YouTube'] = {
+                        status: ytRes.status === 403 ? 'EXPIRED' : 'CACHED',
+                        statusColor: ytRes.status === 403 ? '#f85149' : '#e3b341',
+                        tokenHealth: `API Error ${ytRes.status} (${reason})`
+                    };
                 }
             } catch (e) {
                 console.error("[Counter-Audit] Client audit error:", e);

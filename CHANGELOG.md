@@ -1,3 +1,10 @@
+## [10.3.3] - 2026-12-09
+- Prioritized active running bots over background per-bot cooldown holds.
+- Guarded GateKeeper status and Bot Radar against active-bot cooldowns.
+- Fixed Platform Health Audit status counting and error reporting.
+- Upgraded web dashboard suite cleanly to version 10.3.3.
+- Passed all automated headless Chrome verification test suites.
+
 ## [10.3.2] - 2026-12-03
 - Wired per-movie ticketCounts into live Theater RSVP counter.
 - Combined Event Tickets, Button Tickets, and Discord RSVPs cleanly.
