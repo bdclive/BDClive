@@ -3,15 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BDC LIVE v10.3.4</title>
+    <title>BDC LIVE v10.3.5</title>
     <meta name="description" content="Centralized real-time telemetry, operational statistics, and live streaming dashboard for Brian Diva Cox.">
     <!-- Open Graph & Social Preview Meta Tags -->
     <meta property="og:type" content="website">
-    <meta property="og:title" content="BDC LIVE v10.3.4">
+    <meta property="og:title" content="BDC LIVE v10.3.5">
     <meta property="og:description" content="Real-time statistics, streaming telemetry, theater sync, and central command control plane.">
     <meta property="og:image" content="./bdclive_banner.jpg">
     <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:title" content="BDC LIVE v10.3.4">
+    <meta property="twitter:title" content="BDC LIVE v10.3.5">
     <meta property="twitter:description" content="Real-time statistics, streaming telemetry, theater sync, and multi-platform command center.">
     <meta property="twitter:image" content="./bdclive_banner.jpg">
     <!-- PWA Manifest & Mobile Web App Meta Tags -->
@@ -83,6 +83,93 @@
             justify-content: space-between;
             min-width: 0;
             box-sizing: border-box;
+        }
+        .ai-deck-grid {
+            display: grid;
+            grid-template-columns: 140px minmax(0, 1fr);
+            gap: 8px;
+            width: 100%;
+            height: 100%;
+            align-items: center;
+            box-sizing: border-box;
+        }
+        .ai-deck-kpi {
+            background: rgba(163, 113, 247, 0.06);
+            border: 1px solid rgba(163, 113, 247, 0.24);
+            border-radius: 8px;
+            padding: 6px 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+            height: 102px;
+            box-sizing: border-box;
+            min-width: 0;
+            text-align: left;
+            overflow: hidden;
+        }
+        .ai-deck-projects-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 6px;
+            width: 100%;
+            height: 102px;
+            min-width: 0;
+        }
+        .ai-proj-card {
+            background: rgba(255, 255, 255, 0.025);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 7px;
+            padding: 5px 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-width: 0;
+            box-sizing: border-box;
+            overflow: hidden;
+            text-align: left;
+        }
+        .ai-status-pill {
+            font-size: 0.48rem;
+            font-weight: 800;
+            padding: 1px 5px;
+            border-radius: 999px;
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+            flex-shrink: 0;
+            line-height: 1.3;
+        }
+        .ai-proj-progress {
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.09);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .ai-proj-progress-fill {
+            width: 0%;
+            height: 100%;
+            background: #6e7681;
+            border-radius: 999px;
+            transition: width 0.3s ease;
+        }
+        .ai-quota-table-wrap {
+            overflow-x: auto;
+            overflow-y: auto;
+            flex: 1;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            background: #161b22;
+            max-height: 56vh;
+        }
+        @media (max-width: 640px) {
+            .ai-deck-grid { grid-template-columns: 108px minmax(0, 1fr); gap: 5px; }
+            .ai-deck-kpi { padding: 4px 6px; }
+            .ai-deck-kpi-total { font-size: 0.96rem !important; }
+            .ai-deck-kpi-cap { font-size: 0.54rem !important; }
+            .ai-deck-projects-grid { gap: 4px; }
+            .ai-proj-card { padding: 4px 5px; }
+            .ai-status-pill { font-size: 0.41rem; padding: 1px 3px; }
         }
         @media (max-width: 768px) {
             .row3-tab-bar { left: 6px !important; max-width: calc(100% - 118px) !important; overflow-x: auto; scrollbar-width: none; }
@@ -1071,7 +1158,7 @@
                 <button id="row3-tab-firebase-btn" onclick="event.stopPropagation(); switchRow3Tab('firebase');" style="background: transparent; color: #8b949e; border: 1px solid transparent; border-radius: 5px; padding: 2px 6px; font-size: 8.5px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; transition: all 0.2s ease; white-space: nowrap;" title="Switch to Firebase Bandwidth & Quotas Sentinel">
                     <i class="fa-solid fa-fire" style="color: #ff9f43;"></i> Firebase Quotas <span id="fb-row3-dot" style="display: inline-block; width: 6px; height: 6px; background: #3fb950; border-radius: 50%; box-shadow: 0 0 5px #3fb950;"></span>
                 </button>
-                <button id="row3-tab-ai-btn" onclick="event.stopPropagation(); switchRow3Tab('ai');" style="background: transparent; color: #8b949e; border: 1px solid transparent; border-radius: 5px; padding: 2px 6px; font-size: 8.5px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; transition: all 0.2s ease; white-space: nowrap;" title="Switch to AI Vision Models & Daily Quota Sentinel">
+                <button id="row3-tab-ai-btn" onclick="event.stopPropagation(); switchRow3Tab('ai');" style="background: transparent; color: #8b949e; border: 1px solid transparent; border-radius: 5px; padding: 2px 6px; font-size: 8.5px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; transition: all 0.2s ease; white-space: nowrap;" title="Switch to Per-Project AI Quota Telemetry">
                     🤖 AI Quota <span id="ai-row3-dot" style="display: inline-block; width: 6px; height: 6px; background: #8b949e; border-radius: 50%; box-shadow: 0 0 5px rgba(139, 148, 158, 0.45);"></span>
                 </button>
             </div>
@@ -1098,8 +1185,8 @@
 
             <!-- AI QUOTA HEADER CONTROLS -->
             <div id="ai-header-controls" style="display: none; position: absolute; top: 6px; right: 10px; align-items: center; gap: 5px; z-index: 10;">
-                <button onclick="event.stopPropagation(); openAiQuotaModal();" style="background: rgba(163, 113, 247, 0.16); color: #bc95ff; border: 1px solid rgba(163, 113, 247, 0.4); border-radius: 6px; padding: 2px 7px; font-size: 8.5px; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 4px; transition: all 0.2s ease; white-space: nowrap;" title="Open Full AI Vision Model & Daily Quota Inspector">
-                    <i class="fa-solid fa-layer-group"></i> Inspector
+                <button onclick="event.stopPropagation(); openAiQuotaModal();" style="background: rgba(163, 113, 247, 0.16); color: #bc95ff; border: 1px solid rgba(163, 113, 247, 0.4); border-radius: 6px; padding: 2px 7px; font-size: 8.5px; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 4px; transition: all 0.2s ease; white-space: nowrap;" title="Open AI Quota Per-Project Inspector">
+                    <i class="fa-solid fa-gear"></i> Inspector
                 </button>
             </div>
 
@@ -1223,83 +1310,62 @@
                 </div>
             </div>
 
-            <!-- VIEW 3: AI VISION QUOTA SENTINEL CONTENT -->
-            <div id="ai-view-content" onclick="openAiQuotaModal()" style="display: none; width: 100%; height: 100%; box-sizing: border-box; margin-top: 14px; cursor: pointer;" title="Click to open Full AI Vision Model & Daily Quota Inspector">
-                <div style="display: grid; grid-template-columns: 138px 1fr; gap: 8px; width: 100%; height: 100%; align-items: center; box-sizing: border-box;">
-                    <!-- Left: Active AI KPI Block -->
-                    <div style="background: rgba(163, 113, 247, 0.08); border: 1px solid rgba(163, 113, 247, 0.28); border-radius: 8px; padding: 5px 7px; text-align: center; display: flex; flex-direction: column; justify-content: center; height: 102px; box-sizing: border-box; min-width: 0;">
-                        <span style="font-size: 0.56rem; color: #bc95ff; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;">🤖 Active AI</span>
-                        <div id="ai-deck-active-model" style="font-size: 0.78rem; font-weight: 800; color: #ffffff; line-height: 1.15; margin: 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Awaiting sync...</div>
-                        <div style="display: flex; align-items: center; justify-content: center; gap: 4px; margin: 1px 0;">
-                            <span id="ai-deck-today-calls" style="font-size: 1.05rem; font-weight: 800; color: #00d2ff; line-height: 1;">--</span>
-                            <span style="font-size: 0.48rem; font-weight: 800; color: #bc95ff; background: rgba(163, 113, 247, 0.18); border: 1px solid rgba(163, 113, 247, 0.38); border-radius: 3px; padding: 0 4px; letter-spacing: 0.5px; text-transform: uppercase;">TODAY</span>
+            <!-- VIEW 3: AI QUOTA PER-PROJECT TELEMETRY -->
+            <div id="ai-view-content" onclick="openAiQuotaModal()" style="display: none; width: 100%; height: 100%; box-sizing: border-box; margin-top: 14px; cursor: pointer;" title="Click to open AI Quota Per-Project Inspector — Fleet vs. GateKeeper Side-by-Side">
+                <div class="ai-deck-grid">
+                    <!-- Left: 4 Projects Daily Aggregate KPI Block -->
+                    <div class="ai-deck-kpi">
+                        <span id="ai-deck-projects-label" style="font-size: 0.56rem; color: #c9d1d9; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; white-space: nowrap;">4 PROJECTS</span>
+                        <div style="display: flex; align-items: baseline; gap: 3px; margin: 5px 0 6px 0; max-width: 100%; overflow: hidden; white-space: nowrap;">
+                            <span id="ai-deck-total-today" class="ai-deck-kpi-total" style="font-size: 1.24rem; font-weight: 800; color: #00d2ff; line-height: 1; font-family: 'Outfit', sans-serif; letter-spacing: -0.4px;">0</span>
+                            <span id="ai-deck-total-cap" class="ai-deck-kpi-cap" style="font-size: 0.62rem; font-weight: 700; color: #8b949e; line-height: 1;">/ 4,080</span>
                         </div>
-                        <div id="ai-deck-reset" style="font-size: 0.53rem; color: #8b949e; font-weight: 700; white-space: nowrap;">Reset: --</div>
-                        <div style="margin-top: 3px;">
-                            <span id="ai-deck-health-badge" style="background: rgba(139, 148, 158, 0.15); color: #8b949e; border: 1px solid rgba(139, 148, 158, 0.3); font-size: 0.52rem; font-weight: 800; padding: 1px 5px; border-radius: 3px; white-space: nowrap;">⏳ AWAITING SYNC</span>
+                        <div style="display: flex; align-items: center; gap: 5px; width: 100%; min-width: 0; flex-wrap: nowrap;">
+                            <span style="font-size: 0.46rem; font-weight: 800; color: #c9d1d9; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 999px; padding: 1px 5px; letter-spacing: 0.5px; text-transform: uppercase; flex-shrink: 0;">TODAY</span>
+                            <span id="ai-deck-reset" style="font-size: 0.52rem; color: #8b949e; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Reset: --</span>
                         </div>
                     </div>
 
-                    <!-- Right: 4 AI Model Slots Micro-Cards (2x2 Grid) -->
-                    <div id="ai-deck-models-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; height: 102px; min-width: 0;">
-                        <!-- Slot 1: Local Qwen -->
-                        <div class="row3-micro-card">
+                    <!-- Right: 4 Per-Project Micro-Cards (2x2 Grid) -->
+                    <div id="ai-deck-projects-grid" class="ai-deck-projects-grid">
+                        <!-- Project 1: GateKeeper Pro -->
+                        <div class="ai-proj-card" id="ai-p1-card">
                             <div style="display: flex; justify-content: space-between; align-items: center; gap: 4px; min-width: 0;">
-                                <span id="ai-m1-name" style="font-size: 0.60rem; font-weight: 700; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">🖥️ Local Qwen</span>
-                                <span id="ai-m1-calls" style="font-size: 0.55rem; font-weight: 800; color: #c9d1d9; white-space: nowrap; flex-shrink: 0;">-- / ∞</span>
+                                <span id="ai-p1-name" style="font-size: 0.60rem; font-weight: 700; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">GateKeeper Pro</span>
+                                <span id="ai-p1-pill" class="ai-status-pill" style="background: rgba(139, 148, 158, 0.14); color: #8b949e; border: 1px solid rgba(139, 148, 158, 0.3);">STANDBY</span>
                             </div>
-                            <div style="width: 100%; height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; overflow: hidden; margin: 2px 0;">
-                                <div id="ai-m1-bar" style="width: 0%; height: 100%; background: #8b949e; border-radius: 2px; transition: width 0.3s ease;"></div>
-                            </div>
-                            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.51rem; color: #8b949e; white-space: nowrap; gap: 4px;">
-                                <span id="ai-m1-status" style="font-weight: 800; color: #8b949e;">STANDBY</span>
-                                <span id="ai-m1-sub">Local GPU</span>
-                            </div>
+                            <div id="ai-p1-counts" style="font-size: 0.55rem; color: #8b949e; white-space: nowrap; line-height: 1.15;"><strong style="color: #e6edf3;">0</strong> / 1,020</div>
+                            <div class="ai-proj-progress"><div id="ai-p1-bar" class="ai-proj-progress-fill"></div></div>
                         </div>
 
-                        <!-- Slot 2: 3.1 Flash-Lite -->
-                        <div class="row3-micro-card">
+                        <!-- Project 2: BotHub Fleet -->
+                        <div class="ai-proj-card" id="ai-p2-card">
                             <div style="display: flex; justify-content: space-between; align-items: center; gap: 4px; min-width: 0;">
-                                <span id="ai-m2-name" style="font-size: 0.60rem; font-weight: 700; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">⚡ 3.1 Flash-Lite</span>
-                                <span id="ai-m2-calls" style="font-size: 0.55rem; font-weight: 800; color: #c9d1d9; white-space: nowrap; flex-shrink: 0;">-- / --</span>
+                                <span id="ai-p2-name" style="font-size: 0.60rem; font-weight: 700; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">BotHub Fleet</span>
+                                <span id="ai-p2-pill" class="ai-status-pill" style="background: rgba(139, 148, 158, 0.14); color: #8b949e; border: 1px solid rgba(139, 148, 158, 0.3);">STANDBY</span>
                             </div>
-                            <div style="width: 100%; height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; overflow: hidden; margin: 2px 0;">
-                                <div id="ai-m2-bar" style="width: 0%; height: 100%; background: #8b949e; border-radius: 2px; transition: width 0.3s ease;"></div>
-                            </div>
-                            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.51rem; color: #8b949e; white-space: nowrap; gap: 4px;">
-                                <span id="ai-m2-status" style="font-weight: 800; color: #8b949e;">STANDBY</span>
-                                <span id="ai-m2-sub">0 429s</span>
-                            </div>
+                            <div id="ai-p2-counts" style="font-size: 0.55rem; color: #8b949e; white-space: nowrap; line-height: 1.15;"><strong style="color: #e6edf3;">0</strong> / 1,020</div>
+                            <div class="ai-proj-progress"><div id="ai-p2-bar" class="ai-proj-progress-fill"></div></div>
                         </div>
 
-                        <!-- Slot 3: 3.5 Flash-Lite -->
-                        <div class="row3-micro-card">
+                        <!-- Project 3: Brian's Theater -->
+                        <div class="ai-proj-card" id="ai-p3-card">
                             <div style="display: flex; justify-content: space-between; align-items: center; gap: 4px; min-width: 0;">
-                                <span id="ai-m3-name" style="font-size: 0.60rem; font-weight: 700; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">⚡ 3.5 Flash-Lite</span>
-                                <span id="ai-m3-calls" style="font-size: 0.55rem; font-weight: 800; color: #c9d1d9; white-space: nowrap; flex-shrink: 0;">-- / --</span>
+                                <span id="ai-p3-name" style="font-size: 0.60rem; font-weight: 700; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Brian's Theater</span>
+                                <span id="ai-p3-pill" class="ai-status-pill" style="background: rgba(139, 148, 158, 0.14); color: #8b949e; border: 1px solid rgba(139, 148, 158, 0.3);">STANDBY</span>
                             </div>
-                            <div style="width: 100%; height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; overflow: hidden; margin: 2px 0;">
-                                <div id="ai-m3-bar" style="width: 0%; height: 100%; background: #8b949e; border-radius: 2px; transition: width 0.3s ease;"></div>
-                            </div>
-                            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.51rem; color: #8b949e; white-space: nowrap; gap: 4px;">
-                                <span id="ai-m3-status" style="font-weight: 800; color: #8b949e;">STANDBY</span>
-                                <span id="ai-m3-sub">0 429s</span>
-                            </div>
+                            <div id="ai-p3-counts" style="font-size: 0.55rem; color: #8b949e; white-space: nowrap; line-height: 1.15;"><strong style="color: #e6edf3;">0</strong> / 1,020</div>
+                            <div class="ai-proj-progress"><div id="ai-p3-bar" class="ai-proj-progress-fill"></div></div>
                         </div>
 
-                        <!-- Slot 4: 3.5 / 3.6 Flash -->
-                        <div class="row3-micro-card">
+                        <!-- Project 4: FunFact Tracker -->
+                        <div class="ai-proj-card" id="ai-p4-card">
                             <div style="display: flex; justify-content: space-between; align-items: center; gap: 4px; min-width: 0;">
-                                <span id="ai-m4-name" style="font-size: 0.60rem; font-weight: 700; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">✨ 3.5 / 3.6 Flash</span>
-                                <span id="ai-m4-calls" style="font-size: 0.55rem; font-weight: 800; color: #c9d1d9; white-space: nowrap; flex-shrink: 0;">-- / --</span>
+                                <span id="ai-p4-name" style="font-size: 0.60rem; font-weight: 700; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">FunFact Tracker</span>
+                                <span id="ai-p4-pill" class="ai-status-pill" style="background: rgba(139, 148, 158, 0.14); color: #8b949e; border: 1px solid rgba(139, 148, 158, 0.3);">STANDBY</span>
                             </div>
-                            <div style="width: 100%; height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; overflow: hidden; margin: 2px 0;">
-                                <div id="ai-m4-bar" style="width: 0%; height: 100%; background: #8b949e; border-radius: 2px; transition: width 0.3s ease;"></div>
-                            </div>
-                            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.51rem; color: #8b949e; white-space: nowrap; gap: 4px;">
-                                <span id="ai-m4-status" style="font-weight: 800; color: #8b949e;">STANDBY</span>
-                                <span id="ai-m4-sub">0 429s</span>
-                            </div>
+                            <div id="ai-p4-counts" style="font-size: 0.55rem; color: #8b949e; white-space: nowrap; line-height: 1.15;"><strong style="color: #e6edf3;">0</strong> / 1,020</div>
+                            <div class="ai-proj-progress"><div id="ai-p4-bar" class="ai-proj-progress-fill"></div></div>
                         </div>
                     </div>
                 </div>
@@ -1954,73 +2020,48 @@
         </div>
     </div>
 
-    <!-- AI VISION MODEL & DAILY QUOTA SENTINEL MODAL -->
+    <!-- AI QUOTA PER-PROJECT INSPECTOR MODAL -->
     <div id="aiQuotaModal" class="modal">
-        <div class="modal-content" style="border-color: #a371f7; max-width: 980px; width: 94%; background: #0d1117; max-height: 88vh; display: flex; flex-direction: column; box-shadow: 0 16px 48px rgba(0,0,0,0.85), 0 0 28px rgba(163, 113, 247, 0.28);">
+        <div class="modal-content" style="border-color: #a371f7; max-width: 980px; width: 94%; background: #0d1117; max-height: 88vh; display: flex; flex-direction: column; box-shadow: 0 16px 48px rgba(0,0,0,0.85), 0 0 28px rgba(163, 113, 247, 0.25);">
             <!-- Modal Header -->
-            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #30363d; padding-bottom: 12px; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
-                <div style="display: flex; align-items: center; gap: 10px;">
-                    <div style="width: 32px; height: 32px; background: linear-gradient(135deg, #a371f7 0%, #00d2ff 100%); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; box-shadow: 0 0 12px rgba(163, 113, 247, 0.35);">🤖</div>
-                    <div>
-                        <h3 style="margin: 0; color: #ffffff; font-size: 16px; font-weight: 800; letter-spacing: 0.5px;">AI Vision Model & Daily Quota Sentinel</h3>
-                        <p style="margin: 2px 0 0 0; font-size: 11px; color: #8b949e;">bot_status.ai_vision_status • Local GPU + Gemini Cloud Failover Monitor</p>
-                    </div>
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid #30363d; padding-bottom: 12px; margin-bottom: 14px; flex-wrap: wrap; gap: 8px;">
+                <div>
+                    <h3 style="margin: 0; color: #ffffff; font-size: 16.5px; font-weight: 800; letter-spacing: 0.3px;">AI Quota Per-Project Inspector</h3>
+                    <p style="margin: 3px 0 0 0; font-size: 11px; color: #8b949e;">Fleet vs. GateKeeper Side-by-Side</p>
                 </div>
-                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                    <span id="modal-ai-mode-pill" style="background: rgba(63, 185, 80, 0.14); color: #3fb950; border: 1px solid rgba(63, 185, 80, 0.35); padding: 4px 10px; border-radius: 6px; font-size: 10.5px; font-weight: 800;">🔕 Zero DM Spam Mode</span>
-                    <span class="close-modal" onclick="closeAiQuotaModal()" style="position: static; font-size: 24px; line-height: 1; cursor: pointer; color: #8b949e; margin-left: 4px;">&times;</span>
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                    <span id="modal-ai-mode-pill" style="background: rgba(63, 185, 80, 0.14); color: #3fb950; border: 1px solid rgba(63, 185, 80, 0.35); padding: 4px 10px; border-radius: 999px; font-size: 10.5px; font-weight: 800; display: inline-flex; align-items: center; gap: 5px;"><span style="width: 6px; height: 6px; border-radius: 50%; background: #3fb950; display: inline-block;"></span> Zero DM Spam Mode</span>
+                    <span class="close-modal" onclick="closeAiQuotaModal()" style="position: static; font-size: 24px; line-height: 1; cursor: pointer; color: #8b949e;">&times;</span>
                 </div>
             </div>
 
-            <!-- Summary KPI Strip -->
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin-bottom: 12px;">
-                <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 8px 12px;">
-                    <div style="font-size: 9.5px; font-weight: 700; color: #8b949e; text-transform: uppercase;">Active Engine</div>
-                    <div id="modal-ai-active-engine" style="font-size: 1.15rem; font-weight: 800; color: #bc95ff; margin-top: 3px;">Awaiting sync...</div>
-                    <div id="modal-ai-active-provider" style="font-size: 9px; color: #8b949e;">Waiting for bot_status</div>
-                </div>
-                <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 8px 12px;">
-                    <div style="font-size: 9.5px; font-weight: 700; color: #8b949e; text-transform: uppercase;">Today Cloud Calls</div>
-                    <div id="modal-ai-today-calls" style="font-size: 1.4rem; font-weight: 800; color: #00d2ff; margin-top: 2px;">--</div>
-                    <div id="modal-ai-today-sub" style="font-size: 9px; color: #8b949e;">Daily calls across cloud models</div>
-                </div>
-                <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 8px 12px;">
-                    <div style="font-size: 9.5px; font-weight: 700; color: #8b949e; text-transform: uppercase;">Quota Health</div>
-                    <div id="modal-ai-health-badge" style="font-size: 1.15rem; font-weight: 800; color: #8b949e; margin-top: 4px;">⏳ Awaiting Sync</div>
-                    <div id="modal-ai-health-sub" style="font-size: 9px; color: #8b949e;">0 429 hits • 0 monitored</div>
-                </div>
-                <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 8px 12px;">
-                    <div style="font-size: 9.5px; font-weight: 700; color: #8b949e; text-transform: uppercase;">Reset Countdown</div>
-                    <div id="modal-ai-reset-countdown" style="font-size: 1.25rem; font-weight: 800; color: #ff9f43; margin-top: 3px;">--</div>
-                    <div style="font-size: 9px; color: #8b949e;">Daily reset at 12:00 AM PST</div>
-                </div>
-            </div>
-
-            <!-- Detailed Model Table -->
-            <div style="overflow-x: auto; overflow-y: auto; flex: 1; border: 1px solid #30363d; border-radius: 8px; background: #161b22; max-height: 52vh;">
-                <table style="width: 100%; border-collapse: collapse; font-size: 11px; text-align: left; min-width: 640px;">
+            <!-- Per-Project Comparison Table -->
+            <div class="ai-quota-table-wrap">
+                <table style="width: 100%; border-collapse: collapse; font-size: 11.5px; text-align: left; min-width: 660px;">
                     <thead>
-                        <tr style="background: #21262d; border-bottom: 1px solid #30363d; color: #8b949e; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;">
-                            <th style="padding: 10px 12px;">Model</th>
-                            <th style="padding: 10px 8px;">Provider</th>
-                            <th style="padding: 10px 14px; text-align: center; width: 210px;">Today Calls / Daily Limit</th>
-                            <th style="padding: 10px 8px; text-align: center;">429 Hits</th>
-                            <th style="padding: 10px 8px; text-align: center;">1st 429 @ PST</th>
-                            <th style="padding: 10px 12px; text-align: center;">Status</th>
+                        <tr style="background: rgba(255, 255, 255, 0.03); border-bottom: 1px solid #30363d; color: #8b949e; font-size: 10px; font-weight: 700; letter-spacing: 0.4px;">
+                            <th style="padding: 11px 14px; width: 210px;">Project &amp; Key</th>
+                            <th style="padding: 11px 12px; width: 170px;">Today / Daily Cap</th>
+                            <th style="padding: 11px 12px;">Models Breakdown</th>
+                            <th style="padding: 11px 10px; text-align: center; width: 78px;">429 Hits</th>
+                            <th style="padding: 11px 14px; text-align: right; width: 112px;">Status</th>
                         </tr>
                     </thead>
                     <tbody id="ai-quota-table-body">
                         <tr>
-                            <td colspan="6" style="padding: 20px; text-align: center; color: #8b949e; font-weight: 600;">Awaiting live telemetry from <code>bot_status.ai_vision_status</code>...</td>
+                            <td colspan="5" style="padding: 20px; text-align: center; color: #8b949e; font-weight: 600;">Awaiting live telemetry from <code>bot_status.ai_projects_status</code>...</td>
                         </tr>
                     </tbody>
                 </table>
             </div>
 
             <!-- Modal Footer Note -->
-            <div style="margin-top: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: #6e7681; flex-wrap: wrap; gap: 6px;">
-                <span id="modal-ai-updated-at">Telemetry Synced: Awaiting bot_status.ai_vision_status...</span>
-                <span>Discord Live PNG Monitor: <strong style="color: #bc95ff;">#🤖・ai-model-status</strong> • Zero DM Spam Mode</span>
+            <div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid #21262d; display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; color: #8b949e; flex-wrap: wrap; gap: 8px;">
+                <span id="modal-ai-local-gpu" style="display: inline-flex; align-items: center; gap: 6px;">
+                    <span id="modal-ai-gpu-dot" style="width: 7px; height: 7px; border-radius: 50%; background: #8b949e; display: inline-block; flex-shrink: 0;"></span>
+                    <span id="modal-ai-gpu-text">Local GPU: Ollama qwen2.5vl:7b (STANDBY • 0 calls)</span>
+                </span>
+                <span id="modal-ai-updated-at" style="color: #8b949e;">Discord Live Card: <strong style="color: #c9d1d9;">#🤖・ai-model-status</strong> • Resets 12:00 AM PST</span>
             </div>
         </div>
     </div>
@@ -3244,20 +3285,13 @@
                 if (typeof updateBotOperationsRadarDom === 'function') {
                     updateBotOperationsRadarDom();
                 }
-                if (val.ai_vision_status && typeof val.ai_vision_status === 'object') {
-                    if (typeof renderAiQuotaDeck === 'function') {
-                        renderAiQuotaDeck(val.ai_vision_status);
-                    }
-                    if (typeof renderAiQuotaModal === 'function') {
-                        renderAiQuotaModal(val.ai_vision_status);
-                    }
-                } else if (!cachedAiVisionData) {
-                    if (typeof renderAiQuotaDeck === 'function') {
-                        renderAiQuotaDeck(null);
-                    }
-                    if (typeof renderAiQuotaModal === 'function') {
-                        renderAiQuotaModal(null);
-                    }
+                const projectsPayload = (val.ai_projects_status && typeof val.ai_projects_status === 'object') ? val.ai_projects_status : null;
+                const legacyVisionPayload = (val.ai_vision_status && typeof val.ai_vision_status === 'object') ? val.ai_vision_status : null;
+                if (typeof renderAiQuotaDeck === 'function') {
+                    renderAiQuotaDeck(projectsPayload, legacyVisionPayload);
+                }
+                if (typeof renderAiQuotaModal === 'function') {
+                    renderAiQuotaModal(projectsPayload, legacyVisionPayload);
                 }
             }
         });
@@ -4106,6 +4140,7 @@
         let activeRow3Tab = 'tasks';
         let cachedFirebaseData = null;
         let cachedAiVisionData = null;
+        let cachedAiProjectsData = null;
         let isFirebaseSyncing = false;
 
         function escapeRow3Html(val) {
@@ -4166,7 +4201,7 @@
                     aiBtn.style.border = '1px solid rgba(163, 113, 247, 0.55)';
                     aiBtn.style.color = '#bc95ff';
                 }
-                renderAiQuotaDeck(cachedAiVisionData);
+                renderAiQuotaDeck();
             } else {
                 if (tasksView) tasksView.style.display = 'grid';
                 if (tasksControls) tasksControls.style.display = 'flex';
@@ -4405,7 +4440,57 @@
             }).join('');
         }
 
-        function computePstMidnightCountdown() {
+        const AI_PROJECT_ORDER = ['gatekeeper_pro', 'bothub_fleet', 'brians_theater', 'funfact_tracker'];
+        const AI_PROJECT_DEFAULTS = {
+            gatekeeper_pro: {
+                project_id: 'gatekeeper_pro',
+                display_name: 'GateKeeper Pro',
+                subtitle: 'Vision & Verification',
+                key_suffix: '...eywg',
+                daily_cap: 1020
+            },
+            bothub_fleet: {
+                project_id: 'bothub_fleet',
+                display_name: 'BotHub Fleet',
+                subtitle: 'Alliance Bot Fleet AI',
+                key_suffix: '...zFXg',
+                daily_cap: 1020
+            },
+            brians_theater: {
+                project_id: 'brians_theater',
+                display_name: "Brian's Theater",
+                subtitle: 'Movie Auto-Fill & Metadata',
+                key_suffix: '...7grg',
+                daily_cap: 1020
+            },
+            funfact_tracker: {
+                project_id: 'funfact_tracker',
+                display_name: 'FunFact Tracker',
+                subtitle: 'Daily Fun Fact Automation',
+                key_suffix: '...FI6w',
+                daily_cap: 1020
+            }
+        };
+
+        function getTodayPstDateString() {
+            try {
+                return new Intl.DateTimeFormat('en-CA', {
+                    timeZone: 'America/Los_Angeles',
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit'
+                }).format(new Date());
+            } catch (e) {
+                return new Date().toISOString().slice(0, 10);
+            }
+        }
+
+        function computePstMidnightCountdown(overrideSec) {
+            if (typeof overrideSec === 'number' && Number.isFinite(overrideSec) && overrideSec > 0) {
+                const rh = Math.floor(overrideSec / 3600);
+                const rm = Math.floor((overrideSec % 3600) / 60);
+                return `${rh}h ${rm}m`;
+            }
             try {
                 const now = new Date();
                 const parts = new Intl.DateTimeFormat('en-US', {
@@ -4424,303 +4509,402 @@
                 const remain = Math.max(0, 86400 - elapsed);
                 const rh = Math.floor(remain / 3600);
                 const rm = Math.floor((remain % 3600) / 60);
-                return `${rh}h ${String(rm).padStart(2, '0')}m`;
+                return `${rh}h ${rm}m`;
             } catch (e) {
                 return '--';
             }
         }
 
-        function normalizeAiModelEntry(entry, keyHint) {
-            const m = entry && typeof entry === 'object' ? entry : {};
-            const id = String(m.id || m.model_id || m.key || keyHint || m.model || m.name || '').trim();
-            const rawName = String(m.label || m.short_name || m.display_name || m.name || m.model || keyHint || 'Unknown').trim();
-            const lower = `${id} ${rawName} ${m.provider || ''}`.toLowerCase();
-            const isLocal = Boolean(m.is_local) || lower.includes('qwen') || lower.includes('ollama') || lower.includes('local');
-            const provider = m.provider || (isLocal ? 'Local Ollama' : 'Google Gemini');
-            const todayOk = Number(m.today_ok ?? m.ok_today ?? m.today_calls ?? m.calls_today ?? m.used ?? m.count ?? 0) || 0;
-            const limitRaw = m.daily_limit ?? m.limit ?? m.rpd_limit ?? m.max_calls ?? (isLocal ? 0 : null);
-            const dailyLimit = (limitRaw === null || limitRaw === undefined || limitRaw === '' || limitRaw === 'unlimited' || limitRaw === '∞') ? null : Number(limitRaw);
-            const hits429 = Number(m.hits_429 ?? m.rate_limits_429 ?? m.errors_429 ?? m.count_429 ?? 0) || 0;
-            const first429Pst = m.first_429_pst || m.first_429_at_pst || m.first_429_at || m.first_429 || '—';
-            const isActive = Boolean(m.active || m.is_active);
-            let status = String(m.status || '').toUpperCase().trim();
-            if (!status) {
-                if (hits429 > 0 && dailyLimit && todayOk >= dailyLimit) status = '429';
-                else if (m.cooldown || m.rate_limited) status = '429';
-                else if (isActive) status = 'ONLINE';
-                else status = 'STANDBY';
-            }
-            const icon = m.icon || (isLocal ? '🖥️' : (lower.includes('lite') ? '⚡' : '✨'));
-            return {
-                id,
-                name: rawName,
-                shortName: String(m.short_name || m.label || rawName)
-                    .replace(/^models\//i, '')
-                    .replace(/^gemini-/i, '')
-                    .replace(/-preview$/i, ''),
-                provider,
-                isLocal,
-                todayOk,
-                dailyLimit,
-                hits429,
-                first429Pst,
-                isActive,
-                status,
-                icon
-            };
-        }
-
-        function normalizeAiVisionData(raw) {
-            if (!raw || typeof raw !== 'object') return null;
-            let modelsList = [];
-            if (Array.isArray(raw.models)) {
-                modelsList = raw.models.map((item, idx) => normalizeAiModelEntry(item, item.id || item.name || `m${idx}`));
-            } else if (raw.models && typeof raw.models === 'object') {
-                modelsList = Object.entries(raw.models).map(([k, v]) => normalizeAiModelEntry(v, k));
-            }
-            const total429 = Number(raw.total_429_hits ?? raw.hits_429_today ?? modelsList.reduce((acc, m) => acc + m.hits429, 0)) || 0;
-            const cloudCalls = Number(raw.today_cloud_calls ?? modelsList.filter(m => !m.isLocal).reduce((acc, m) => acc + m.todayOk, 0)) || 0;
-            const totalCalls = Number(raw.today_total_calls ?? raw.total_calls_today ?? raw.calls_today ?? modelsList.reduce((acc, m) => acc + m.todayOk, 0)) || 0;
-            const activeObj = modelsList.find(m => m.isActive || m.status === 'ONLINE' || m.status === 'ACTIVE');
-            const activeRaw = raw.active_model_short || raw.active_model_label || raw.active_model || raw.active_engine || (activeObj ? activeObj.shortName : 'Standby');
-            const activeModelShort = String(activeRaw)
+        function shortenAiModelTag(rawName) {
+            const clean = String(rawName || '')
                 .replace(/^models\//i, '')
                 .replace(/^gemini-/i, '')
-                .replace(/-preview$/i, '');
-            const activeProvider = raw.active_provider || (activeObj ? activeObj.provider : (activeModelShort.toLowerCase().includes('qwen') ? 'Local Ollama' : 'Google Gemini'));
-            const resetCountdown = raw.reset_countdown || raw.resets_in || computePstMidnightCountdown();
-            const updatedAtDisplay = raw.updated_at_display || raw.updated_at || raw.last_updated || 'Live bot_status sync';
-            const has429 = total429 > 0 || modelsList.some(m => m.status.includes('429') || m.status.includes('RATE'));
-            const allExhausted = modelsList.length > 0 && modelsList.filter(m => !m.isLocal && m.dailyLimit).every(m => m.status.includes('429') || (m.dailyLimit && m.todayOk >= m.dailyLimit));
+                .replace(/-preview$/i, '')
+                .replace(/-flash-lite/i, '-lite')
+                .trim();
+            return clean || 'model';
+        }
+
+        function normalizeProjectModelItem(entry, keyHint) {
+            const m = entry && typeof entry === 'object' ? entry : {};
+            const name = String(m.name || m.id || m.model_id || keyHint || m.short || 'unknown').trim();
+            const short = String(m.short || m.short_name || m.label || shortenAiModelTag(name)).trim();
+            const lower = `${name} ${short} ${m.provider || ''}`.toLowerCase();
+            const isLocal = Boolean(m.is_local) || lower.includes('qwen') || lower.includes('ollama') || lower.includes('local');
+            const ok = Math.max(0, Number(m.ok ?? m.today_ok ?? m.ok_today ?? m.today_calls ?? m.calls_today ?? m.used ?? m.count ?? 0) || 0);
+            const limitRaw = m.daily_limit ?? m.limit ?? m.rpd_limit ?? m.max_calls;
+            const dailyLimit = (limitRaw === null || limitRaw === undefined || limitRaw === '' || limitRaw === 'unlimited' || limitRaw === '∞') ? null : Math.max(0, Number(limitRaw) || 0);
+            const err429 = Math.max(0, Number(m.err429 ?? m.hits_429 ?? m.rate_limits_429 ?? m.errors_429 ?? m.count_429 ?? 0) || 0);
+            const first429At = String(m.first429At ?? m.first_429_pst ?? m.first_429_at_pst ?? m.first_429_at ?? m.first_429 ?? '').trim();
+            const status = String(m.status || (err429 > 0 && dailyLimit && ok >= dailyLimit ? '429 QUOTA' : (ok > 0 ? 'OK' : 'STANDBY'))).toUpperCase().trim();
+            return { name, short, isLocal, ok, daily_limit: dailyLimit, err429, first429At, status };
+        }
+
+        function extractLocalGpuInfo(primaryProj, legacyVision, todayPst) {
+            const parseGpuObj = (gpu, stale) => {
+                if (!gpu) return null;
+                if (typeof gpu === 'string') {
+                    return { model: gpu, status: stale ? 'STANDBY' : 'ONLINE', calls: 0 };
+                }
+                if (typeof gpu !== 'object') return null;
+                const model = String(gpu.model || gpu.name || 'qwen2.5vl:7b').replace(/^ollama\s+/i, '').trim();
+                const rawStatus = String(gpu.status || (gpu.online === false ? 'STANDBY' : 'ONLINE')).toUpperCase().trim();
+                const status = stale ? 'STANDBY' : (rawStatus.includes('OFF') ? 'STANDBY' : (rawStatus.includes('ACTIVE') ? 'ONLINE' : rawStatus));
+                const calls = stale ? 0 : Math.max(0, Number(gpu.calls ?? gpu.calls_today ?? gpu.ok ?? gpu.today_ok ?? 0) || 0);
+                return { model, status, calls };
+            };
+
+            const primaryStale = Boolean(primaryProj && primaryProj.date_pst && String(primaryProj.date_pst).trim() !== todayPst);
+            const legacyStale = Boolean(legacyVision && legacyVision.date_pst && String(legacyVision.date_pst).trim() !== todayPst);
+
+            let info = parseGpuObj(primaryProj && primaryProj.local_gpu, primaryStale);
+            if (!info && legacyVision && legacyVision.local_gpu) {
+                info = parseGpuObj(legacyVision.local_gpu, legacyStale);
+            }
+            if (!info) {
+                const candidateModels = []
+                    .concat(primaryProj && Array.isArray(primaryProj.models) ? primaryProj.models : [])
+                    .concat(primaryProj && primaryProj.models && !Array.isArray(primaryProj.models) && typeof primaryProj.models === 'object' ? Object.values(primaryProj.models) : [])
+                    .concat(legacyVision && Array.isArray(legacyVision.models) ? legacyVision.models : [])
+                    .concat(legacyVision && legacyVision.models && !Array.isArray(legacyVision.models) && typeof legacyVision.models === 'object' ? Object.values(legacyVision.models) : []);
+                const localModel = candidateModels.find(m => {
+                    const hay = `${(m && (m.name || m.id || m.short || m.provider)) || ''}`.toLowerCase();
+                    return (m && m.is_local) || hay.includes('qwen') || hay.includes('ollama') || hay.includes('local');
+                });
+                if (localModel) {
+                    const isStaleLocal = primaryProj && primaryProj.models ? primaryStale : legacyStale;
+                    const nm = normalizeProjectModelItem(localModel, 'qwen2.5vl:7b');
+                    const st = isStaleLocal ? 'STANDBY' : ((nm.status.includes('ONLINE') || nm.status.includes('ACTIVE') || nm.ok > 0) ? 'ONLINE' : 'STANDBY');
+                    info = {
+                        model: String(localModel.model || localModel.name || 'qwen2.5vl:7b').replace(/^ollama\s+/i, '').replace(/^models\//i, '').trim() || 'qwen2.5vl:7b',
+                        status: st,
+                        calls: isStaleLocal ? 0 : nm.ok
+                    };
+                }
+            }
+            return info || { model: 'qwen2.5vl:7b', status: 'STANDBY', calls: 0 };
+        }
+
+        function buildGatekeeperFromLegacyVision(legacy) {
+            if (!legacy || typeof legacy !== 'object') return null;
+            const rawModels = Array.isArray(legacy.models)
+                ? legacy.models
+                : (legacy.models && typeof legacy.models === 'object' ? Object.entries(legacy.models).map(([k, v]) => ({ ...v, id: v.id || k })) : []);
+            const cloudModels = rawModels.map((m, idx) => normalizeProjectModelItem(m, m.id || m.name || `m${idx}`)).filter(m => !m.isLocal);
+            const totalOk = Number(legacy.total_ok ?? legacy.today_cloud_calls ?? cloudModels.reduce((s, m) => s + m.ok, 0)) || 0;
+            const total429 = Number(legacy.total_429 ?? legacy.total_429_hits ?? legacy.hits_429_today ?? cloudModels.reduce((s, m) => s + m.err429, 0)) || 0;
+            const has429 = total429 > 0 && cloudModels.length > 0 && cloudModels.every(m => !m.daily_limit || m.ok >= m.daily_limit || m.status.includes('429'));
             return {
-                activeModelShort,
-                activeProvider,
-                totalCalls,
-                cloudCalls,
-                total429,
-                resetCountdown,
-                updatedAtDisplay,
-                has429,
-                allExhausted,
-                models: modelsList,
-                discordChannel: raw.discord_channel || '#🤖・ai-model-status',
-                dmSpamMode: raw.dm_spam_mode || 'Zero DM Spam Mode'
+                project_id: 'gatekeeper_pro',
+                display_name: 'GateKeeper Pro',
+                subtitle: 'Vision & Verification',
+                key_suffix: legacy.key_suffix || '...eywg',
+                daily_cap: Number(legacy.daily_cap || 1020),
+                date_pst: legacy.date_pst || '',
+                total_ok: totalOk,
+                total_429: total429,
+                status: legacy.status || (has429 ? '429 QUOTA' : (totalOk > 0 ? 'ONLINE' : 'STANDBY')),
+                active_model: legacy.active_model || legacy.active_model_short || '',
+                quota_cooldown_sec: Number(legacy.quota_cooldown_sec || 0),
+                reset_in_sec: Number(legacy.reset_in_sec || 0),
+                updatedAt: Number(legacy.updatedAt || 0),
+                models: cloudModels,
+                local_gpu: legacy.local_gpu || null
             };
         }
 
-        function pickAiDeckSlots(models) {
-            const findSlot = (pred, excludeIds) => models.find(m => !excludeIds.has(m.id) && pred(m));
-            const used = new Set();
-            const s1 = findSlot(m => m.isLocal || `${m.id} ${m.name}`.toLowerCase().includes('qwen'), used);
-            if (s1) used.add(s1.id);
-            const s2 = findSlot(m => `${m.id} ${m.name}`.toLowerCase().includes('3.1') && `${m.id} ${m.name}`.toLowerCase().includes('lite'), used);
-            if (s2) used.add(s2.id);
-            const s3 = findSlot(m => `${m.id} ${m.name}`.toLowerCase().includes('3.5') && `${m.id} ${m.name}`.toLowerCase().includes('lite'), used);
-            if (s3) used.add(s3.id);
-            const s4 = findSlot(m => (`${m.id} ${m.name}`.toLowerCase().includes('3.5') || `${m.id} ${m.name}`.toLowerCase().includes('3.6')) && !`${m.id} ${m.name}`.toLowerCase().includes('lite'), used);
-            if (s4) used.add(s4.id);
+        function normalizeAiProjectEntry(projectId, rawProj, todayPst, hasData) {
+            const def = AI_PROJECT_DEFAULTS[projectId] || {
+                project_id: projectId,
+                display_name: projectId,
+                subtitle: '',
+                key_suffix: '',
+                daily_cap: 1020
+            };
+            const p = (rawProj && typeof rawProj === 'object') ? rawProj : {};
+            const dailyCap = Math.max(1, Number(p.daily_cap ?? def.daily_cap ?? 1020) || 1020);
+            const rawDatePst = String(p.date_pst || '').trim();
+            const isStale = Boolean(hasData && rawDatePst && rawDatePst !== todayPst);
 
-            const extras = models.filter(m => !used.has(m.id));
-            const fallbackNames = ['🖥️ Local Qwen', '⚡ 3.1 Flash-Lite', '⚡ 3.5 Flash-Lite', '✨ 3.5 / 3.6 Flash'];
-            const resolved = [s1, s2, s3, s4].map((slot, idx) => {
-                if (slot) return slot;
-                if (extras.length > 0) return extras.shift();
-                return { name: fallbackNames[idx], shortName: fallbackNames[idx], placeholder: true, todayOk: 0, dailyLimit: idx === 0 ? 0 : null, hits429: 0, status: 'STANDBY', isLocal: idx === 0 };
+            let models = [];
+            if (Array.isArray(p.models)) {
+                models = p.models.map((item, idx) => normalizeProjectModelItem(item, item && (item.id || item.name || item.short) || `m${idx}`)).filter(m => !m.isLocal);
+            } else if (p.models && typeof p.models === 'object') {
+                models = Object.entries(p.models).map(([k, v]) => normalizeProjectModelItem(v, k)).filter(m => !m.isLocal);
+            }
+
+            if (isStale) {
+                models = models.map(m => ({ ...m, ok: 0, err429: 0, first429At: '', status: 'STANDBY' }));
+            }
+
+            const totalOk = (!hasData || isStale)
+                ? 0
+                : Math.max(0, Number(p.total_ok ?? models.reduce((s, m) => s + m.ok, 0)) || 0);
+            const total429 = (!hasData || isStale)
+                ? 0
+                : Math.max(0, Number(p.total_429 ?? models.reduce((s, m) => s + m.err429, 0)) || 0);
+            const quotaCooldownSec = (!hasData || isStale) ? 0 : Math.max(0, Number(p.quota_cooldown_sec || 0) || 0);
+            const rawStatus = String(p.status || '').toUpperCase().trim();
+
+            let status = 'STANDBY';
+            if (hasData && !isStale) {
+                if (rawStatus.includes('429') || rawStatus.includes('QUOTA') || rawStatus.includes('LIMIT') || quotaCooldownSec > 0 || (totalOk >= dailyCap && total429 > 0)) {
+                    status = '429 QUOTA';
+                } else if (rawStatus.includes('ONLINE') || rawStatus.includes('ACTIVE')) {
+                    status = 'ONLINE';
+                } else if (rawStatus.includes('IDLE') || rawStatus === 'OK') {
+                    status = 'IDLE';
+                } else if (rawStatus.includes('STANDBY')) {
+                    status = 'STANDBY';
+                } else if (totalOk >= dailyCap) {
+                    status = '429 QUOTA';
+                } else if (totalOk > 0) {
+                    const updatedMs = Number(p.updatedAt || 0);
+                    status = (updatedMs > 0 && (Date.now() - updatedMs) > 600000) ? 'IDLE' : 'ONLINE';
+                }
+            }
+
+            const pct = Math.min(100, (totalOk / dailyCap) * 100);
+            return {
+                project_id: projectId,
+                display_name: String(p.display_name || def.display_name),
+                subtitle: String(p.subtitle || def.subtitle || ''),
+                key_suffix: String(p.key_suffix || def.key_suffix || ''),
+                daily_cap: dailyCap,
+                date_pst: isStale ? todayPst : (rawDatePst || todayPst),
+                stale_reset: isStale,
+                has_data: Boolean(hasData),
+                total_ok: totalOk,
+                total_429: total429,
+                pct,
+                status,
+                active_model: String(p.active_model || ''),
+                quota_cooldown_sec: quotaCooldownSec,
+                reset_in_sec: Number(p.reset_in_sec || 0) || 0,
+                updatedAt: Number(p.updatedAt || 0) || 0,
+                models
+            };
+        }
+
+        function normalizeAiProjectsPayload(rawProjects, rawLegacyVision) {
+            const todayPst = getTodayPstDateString();
+            const projMap = (rawProjects && typeof rawProjects === 'object') ? rawProjects : {};
+            const legacyObj = (rawLegacyVision && typeof rawLegacyVision === 'object') ? rawLegacyVision : null;
+
+            const legacyGk = legacyObj ? buildGatekeeperFromLegacyVision(legacyObj) : null;
+            const projects = AI_PROJECT_ORDER.map(pid => {
+                let rawP = projMap[pid];
+                if (pid === 'gatekeeper_pro') {
+                    if ((!rawP || typeof rawP !== 'object') && legacyGk) {
+                        rawP = legacyGk;
+                    } else if (rawP && typeof rawP === 'object' && legacyGk && !rawP.local_gpu && legacyGk.local_gpu) {
+                        rawP = { ...rawP, local_gpu: legacyGk.local_gpu };
+                    }
+                }
+                const hasData = Boolean(rawP && typeof rawP === 'object' && Object.keys(rawP).length > 0);
+                return normalizeAiProjectEntry(pid, rawP, todayPst, hasData);
             });
-            return resolved;
+
+            const totalToday = projects.reduce((s, p) => s + p.total_ok, 0);
+            const totalCap = projects.reduce((s, p) => s + p.daily_cap, 0);
+            const total429 = projects.reduce((s, p) => s + p.total_429, 0);
+            const maxResetSec = projects.reduce((mx, p) => Math.max(mx, p.reset_in_sec || 0), 0);
+            const latestUpdatedAt = projects.reduce((mx, p) => Math.max(mx, p.updatedAt || 0), 0);
+            const any429 = projects.some(p => p.status === '429 QUOTA');
+            const anyWarn = projects.some(p => p.pct >= 85 && p.status !== '429 QUOTA');
+            const anyOnline = projects.some(p => p.status === 'ONLINE' || p.status === 'IDLE' || p.total_ok > 0);
+            const gkRaw = projMap.gatekeeper_pro || legacyGk || null;
+            const localGpu = extractLocalGpuInfo(gkRaw, legacyObj, todayPst);
+
+            return {
+                todayPst,
+                projects,
+                totalToday,
+                totalCap,
+                total429,
+                resetLabel: computePstMidnightCountdown(maxResetSec > 0 ? maxResetSec : null),
+                latestUpdatedAt,
+                any429,
+                anyWarn,
+                anyOnline,
+                localGpu
+            };
         }
 
-        function aiStatusPalette(statusStr) {
-            const st = String(statusStr || 'STANDBY').toUpperCase();
-            if (st.includes('429') || st.includes('LIMIT') || st.includes('EXHAUST') || st.includes('ERR') || st.includes('DOWN')) {
-                return { label: st.includes('429') ? '429' : st, color: '#ff7b72', bar: '#f85149', bg: 'rgba(248, 81, 73, 0.16)', border: 'rgba(248, 81, 73, 0.4)' };
+        function aiProjectBadgeStyle(status, totalOk, context) {
+            const st = String(status || 'STANDBY').toUpperCase();
+            if (st === '429 QUOTA' || st.includes('429') || st.includes('LIMIT')) {
+                return { label: '429 LIMIT', color: '#ff7b72', bar: '#f85149', bg: 'rgba(248, 81, 73, 0.16)', border: 'rgba(248, 81, 73, 0.42)' };
             }
-            if (st.includes('ONLINE') || st.includes('ACTIVE') || st.includes('OK') || st.includes('READY')) {
-                return { label: 'ONLINE', color: '#3fb950', bar: '#3fb950', bg: 'rgba(63, 185, 80, 0.15)', border: 'rgba(63, 185, 80, 0.35)' };
+            if (st === 'ONLINE') {
+                return { label: 'ONLINE', color: '#3fb950', bar: '#3fb950', bg: 'rgba(63, 185, 80, 0.15)', border: 'rgba(63, 185, 80, 0.38)' };
             }
-            if (st.includes('COOL') || st.includes('WARN') || st.includes('ELEV')) {
-                return { label: st, color: '#f1c40f', bar: '#f1c40f', bg: 'rgba(241, 196, 15, 0.15)', border: 'rgba(241, 196, 15, 0.35)' };
+            if (st === 'IDLE') {
+                if (context === 'deck' && totalOk > 0) {
+                    return { label: 'OK', color: '#3fb950', bar: '#3fb950', bg: 'rgba(63, 185, 80, 0.14)', border: 'rgba(63, 185, 80, 0.36)' };
+                }
+                return { label: 'IDLE', color: '#3fb950', bar: '#3fb950', bg: 'rgba(63, 185, 80, 0.12)', border: 'rgba(63, 185, 80, 0.32)' };
             }
-            return { label: 'STANDBY', color: '#8b949e', bar: '#a371f7', bg: 'rgba(139, 148, 158, 0.14)', border: 'rgba(139, 148, 158, 0.3)' };
+            return { label: 'STANDBY', color: '#8b949e', bar: '#6e7681', bg: 'rgba(139, 148, 158, 0.14)', border: 'rgba(139, 148, 158, 0.30)' };
         }
 
-        function renderAiQuotaDeck(rawData) {
-            cachedAiVisionData = rawData || null;
-            const norm = normalizeAiVisionData(rawData);
-            const activeEl = document.getElementById('ai-deck-active-model');
-            const callsEl = document.getElementById('ai-deck-today-calls');
+        function formatModelsBreakdownHtml(proj) {
+            const models = Array.isArray(proj.models) ? proj.models : [];
+            if (models.length === 0) {
+                return `<span style="color: #6e7681; font-style: italic;">${proj.stale_reset ? 'Reset for new PST day' : 'Awaiting model telemetry'}</span>`;
+            }
+            const m35 = models.find(m => m.short.includes('3.5') && !m.short.includes('lite') && !m.short.includes('3.6'));
+            const m36 = models.find(m => m.short.includes('3.6') && !m.short.includes('lite') && !m.short.includes('3.5'));
+            const shouldGroup3536 = Boolean(m35 && m36 && m35 !== m36 && models.length >= 3);
+            const items = [];
+            let groupedAdded = false;
+
+            models.forEach(m => {
+                if (shouldGroup3536 && (m === m35 || m === m36)) {
+                    if (!groupedAdded) {
+                        groupedAdded = true;
+                        const okSum = m35.ok + m36.ok;
+                        const limSum = (m35.daily_limit !== null || m36.daily_limit !== null)
+                            ? ((m35.daily_limit || 0) + (m36.daily_limit || 0))
+                            : null;
+                        const errSum = m35.err429 + m36.err429;
+                        const tip = `${m35.short}: ${m35.ok}/${m35.daily_limit ?? '∞'} • ${m36.short}: ${m36.ok}/${m36.daily_limit ?? '∞'}`;
+                        const countStr = limSum !== null ? `${okSum.toLocaleString()}/${limSum.toLocaleString()}` : okSum.toLocaleString();
+                        const color = errSum > 0 ? '#fca5a5' : '#c9d1d9';
+                        items.push(`<span title="${escapeRow3Html(tip)}" style="color: ${color}; white-space: nowrap;"><span style="color: #8b949e;">3.5/3.6</span> <strong style="color: ${errSum > 0 ? '#ff7b72' : '#e6edf3'};">${escapeRow3Html(countStr)}</strong></span>`);
+                    }
+                    return;
+                }
+                const shortLabel = m.short || shortenAiModelTag(m.name);
+                const countStr = m.daily_limit !== null ? `${m.ok.toLocaleString()}/${m.daily_limit.toLocaleString()}` : m.ok.toLocaleString();
+                const isLimited = m.err429 > 0 || m.status.includes('429');
+                const tipParts = [`${m.name}: ${countStr}`];
+                if (m.err429 > 0) tipParts.push(`${m.err429} 429 hit${m.err429 === 1 ? '' : 's'}`);
+                if (m.first429At) tipParts.push(`1st 429: ${m.first429At} PST`);
+                items.push(`<span title="${escapeRow3Html(tipParts.join(' • '))}" style="white-space: nowrap;"><span style="color: #8b949e;">${escapeRow3Html(shortLabel)}</span> <strong style="color: ${isLimited ? '#ff7b72' : '#e6edf3'};">${escapeRow3Html(countStr)}</strong></span>`);
+            });
+            return items.join('<span style="color: #484f58; margin: 0 5px;">•</span>');
+        }
+
+        function renderAiQuotaDeck(rawProjects, rawLegacyVision) {
+            if (arguments.length >= 1) cachedAiProjectsData = rawProjects || null;
+            if (arguments.length >= 2) cachedAiVisionData = rawLegacyVision || null;
+
+            const norm = normalizeAiProjectsPayload(cachedAiProjectsData, cachedAiVisionData);
+            const totalTodayEl = document.getElementById('ai-deck-total-today');
+            const totalCapEl = document.getElementById('ai-deck-total-cap');
             const resetEl = document.getElementById('ai-deck-reset');
-            const healthEl = document.getElementById('ai-deck-health-badge');
             const dot = document.getElementById('ai-row3-dot');
 
-            if (!norm) {
-                if (activeEl) activeEl.innerText = 'Awaiting sync...';
-                if (callsEl) callsEl.innerText = '--';
-                if (resetEl) resetEl.innerText = `Reset: ${computePstMidnightCountdown()}`;
-                if (healthEl) {
-                    healthEl.innerText = '⏳ AWAITING SYNC';
-                    healthEl.style.color = '#8b949e';
-                    healthEl.style.background = 'rgba(139, 148, 158, 0.15)';
-                    healthEl.style.borderColor = 'rgba(139, 148, 158, 0.3)';
-                }
-                if (dot) { dot.style.background = '#8b949e'; dot.style.boxShadow = '0 0 5px rgba(139, 148, 158, 0.45)'; }
-                return;
-            }
+            if (totalTodayEl) totalTodayEl.innerText = norm.totalToday.toLocaleString();
+            if (totalCapEl) totalCapEl.innerText = `/ ${norm.totalCap.toLocaleString()}`;
+            if (resetEl) resetEl.innerText = `Reset: ${norm.resetLabel}`;
 
-            if (activeEl) activeEl.innerText = norm.activeModelShort;
-            if (callsEl) callsEl.innerText = norm.totalCalls.toLocaleString();
-            if (resetEl) resetEl.innerText = `Reset: ${norm.resetCountdown}`;
-
-            if (healthEl) {
-                if (norm.allExhausted) {
-                    healthEl.innerText = '🚨 CLOUD 429';
-                    healthEl.style.color = '#ff7b72';
-                    healthEl.style.background = 'rgba(248, 81, 73, 0.16)';
-                    healthEl.style.borderColor = 'rgba(248, 81, 73, 0.4)';
-                    if (dot) { dot.style.background = '#f85149'; dot.style.boxShadow = '0 0 5px #f85149'; }
-                } else if (norm.has429) {
-                    healthEl.innerText = `🟡 ${norm.total429} 429 HIT${norm.total429 > 1 ? 'S' : ''}`;
-                    healthEl.style.color = '#f1c40f';
-                    healthEl.style.background = 'rgba(241, 196, 15, 0.15)';
-                    healthEl.style.borderColor = 'rgba(241, 196, 15, 0.35)';
-                    if (dot) { dot.style.background = '#f1c40f'; dot.style.boxShadow = '0 0 5px #f1c40f'; }
+            if (dot) {
+                if (norm.any429) {
+                    dot.style.background = '#f85149';
+                    dot.style.boxShadow = '0 0 5px #f85149';
+                } else if (norm.anyWarn) {
+                    dot.style.background = '#f1c40f';
+                    dot.style.boxShadow = '0 0 5px #f1c40f';
+                } else if (norm.anyOnline) {
+                    dot.style.background = '#3fb950';
+                    dot.style.boxShadow = '0 0 5px #3fb950';
                 } else {
-                    healthEl.innerText = '🟢 OPTIMAL';
-                    healthEl.style.color = '#3fb950';
-                    healthEl.style.background = 'rgba(63, 185, 80, 0.15)';
-                    healthEl.style.borderColor = 'rgba(63, 185, 80, 0.35)';
-                    if (dot) { dot.style.background = '#3fb950'; dot.style.boxShadow = '0 0 5px #3fb950'; }
+                    dot.style.background = '#8b949e';
+                    dot.style.boxShadow = '0 0 5px rgba(139, 148, 158, 0.45)';
                 }
             }
 
-            const slots = pickAiDeckSlots(norm.models);
-            slots.forEach((m, idx) => {
+            norm.projects.forEach((p, idx) => {
                 const n = idx + 1;
-                const nameNode = document.getElementById(`ai-m${n}-name`);
-                const callsNode = document.getElementById(`ai-m${n}-calls`);
-                const barNode = document.getElementById(`ai-m${n}-bar`);
-                const statusNode = document.getElementById(`ai-m${n}-status`);
-                const subNode = document.getElementById(`ai-m${n}-sub`);
-                const pal = aiStatusPalette(m.status);
+                const nameNode = document.getElementById(`ai-p${n}-name`);
+                const pillNode = document.getElementById(`ai-p${n}-pill`);
+                const countsNode = document.getElementById(`ai-p${n}-counts`);
+                const barNode = document.getElementById(`ai-p${n}-bar`);
+                const badge = aiProjectBadgeStyle(p.status, p.total_ok, 'deck');
 
-                if (nameNode) nameNode.innerText = m.placeholder ? m.name : `${m.icon} ${m.shortName}`;
-                if (callsNode) {
-                    if (m.placeholder) {
-                        callsNode.innerText = m.isLocal ? '-- / ∞' : '-- / --';
-                    } else if (m.isLocal || !m.dailyLimit) {
-                        callsNode.innerText = `${m.todayOk.toLocaleString()} / ∞`;
-                    } else {
-                        callsNode.innerText = `${m.todayOk.toLocaleString()} / ${m.dailyLimit.toLocaleString()}`;
-                    }
+                if (nameNode) {
+                    nameNode.innerText = p.display_name;
+                    nameNode.title = `${p.display_name} (${p.key_suffix})`;
+                }
+                if (pillNode) {
+                    pillNode.innerText = badge.label;
+                    pillNode.style.color = badge.color;
+                    pillNode.style.background = badge.bg;
+                    pillNode.style.border = `1px solid ${badge.border}`;
+                }
+                if (countsNode) {
+                    countsNode.innerHTML = `<strong style="color: #e6edf3;">${p.total_ok.toLocaleString()}</strong> / ${p.daily_cap.toLocaleString()}`;
                 }
                 if (barNode) {
-                    let pct = 0;
-                    if (!m.placeholder) {
-                        if (m.dailyLimit && m.dailyLimit > 0) pct = Math.min(100, (m.todayOk / m.dailyLimit) * 100);
-                        else if (m.todayOk > 0) pct = 100;
-                    }
-                    barNode.style.width = `${pct > 0 ? Math.max(4, pct) : 0}%`;
-                    barNode.style.background = pal.label === '429' ? '#f85149' : (pct >= 80 && m.dailyLimit ? '#f1c40f' : (pal.label === 'ONLINE' ? '#3fb950' : pal.bar));
-                }
-                if (statusNode) {
-                    statusNode.innerText = pal.label;
-                    statusNode.style.color = pal.color;
-                }
-                if (subNode) {
-                    if (m.isLocal && !m.hits429) subNode.innerText = 'Local GPU';
-                    else if (m.hits429 > 0) subNode.innerText = `${m.hits429} 429${m.hits429 > 1 ? 's' : ''}`;
-                    else subNode.innerText = '0 429s';
+                    const widthPct = p.total_ok > 0 ? Math.min(100, Math.max(4, p.pct)) : 0;
+                    barNode.style.width = `${widthPct}%`;
+                    barNode.style.background = badge.label === '429 LIMIT'
+                        ? '#f85149'
+                        : (p.pct >= 85 ? '#f1c40f' : (p.total_ok > 0 ? '#3fb950' : '#6e7681'));
                 }
             });
         }
 
-        function renderAiQuotaModal(rawData) {
-            const norm = normalizeAiVisionData(rawData);
-            const activeEngine = document.getElementById('modal-ai-active-engine');
-            const activeProvider = document.getElementById('modal-ai-active-provider');
-            const todayCalls = document.getElementById('modal-ai-today-calls');
-            const todaySub = document.getElementById('modal-ai-today-sub');
-            const healthBadge = document.getElementById('modal-ai-health-badge');
-            const healthSub = document.getElementById('modal-ai-health-sub');
-            const resetEl = document.getElementById('modal-ai-reset-countdown');
-            const updatedAt = document.getElementById('modal-ai-updated-at');
+        function renderAiQuotaModal(rawProjects, rawLegacyVision) {
+            if (arguments.length >= 1) cachedAiProjectsData = rawProjects || null;
+            if (arguments.length >= 2) cachedAiVisionData = rawLegacyVision || null;
+
+            const norm = normalizeAiProjectsPayload(cachedAiProjectsData, cachedAiVisionData);
             const tbody = document.getElementById('ai-quota-table-body');
+            const gpuDot = document.getElementById('modal-ai-gpu-dot');
+            const gpuText = document.getElementById('modal-ai-gpu-text');
+            const updatedAtEl = document.getElementById('modal-ai-updated-at');
 
-            if (!norm) {
-                if (activeEngine) activeEngine.innerText = 'Awaiting sync...';
-                if (activeProvider) activeProvider.innerText = 'Waiting for bot_status.ai_vision_status';
-                if (todayCalls) todayCalls.innerText = '--';
-                if (todaySub) todaySub.innerText = 'Daily calls across cloud models';
-                if (healthBadge) { healthBadge.innerText = '⏳ Awaiting Sync'; healthBadge.style.color = '#8b949e'; }
-                if (healthSub) healthSub.innerText = '0 429 hits • 0 monitored';
-                if (resetEl) resetEl.innerText = computePstMidnightCountdown();
-                if (updatedAt) updatedAt.innerText = 'Telemetry Synced: Awaiting bot_status.ai_vision_status...';
-                if (tbody) {
-                    tbody.innerHTML = '<tr><td colspan="6" style="padding: 20px; text-align: center; color: #8b949e; font-weight: 600;">Awaiting live telemetry from <code>bot_status.ai_vision_status</code>...</td></tr>';
-                }
-                return;
+            if (gpuDot && gpuText) {
+                const gpuOnline = norm.localGpu.status === 'ONLINE';
+                gpuDot.style.background = gpuOnline ? '#3fb950' : '#8b949e';
+                gpuDot.style.boxShadow = gpuOnline ? '0 0 6px #3fb950' : 'none';
+                const callSuffix = norm.localGpu.calls === 1 ? 'call' : 'calls';
+                gpuText.innerText = `Local GPU: Ollama ${norm.localGpu.model} (${norm.localGpu.status} • ${norm.localGpu.calls.toLocaleString()} ${callSuffix})`;
             }
-
-            if (activeEngine) activeEngine.innerText = norm.activeModelShort;
-            if (activeProvider) activeProvider.innerText = norm.activeProvider;
-            if (todayCalls) todayCalls.innerText = norm.cloudCalls.toLocaleString();
-            if (todaySub) todaySub.innerText = `${norm.totalCalls.toLocaleString()} total calls (incl. local)`;
-            if (resetEl) resetEl.innerText = norm.resetCountdown;
-            if (updatedAt) updatedAt.innerText = `Telemetry Synced: ${norm.updatedAtDisplay}`;
-
-            if (healthBadge) {
-                if (norm.allExhausted) {
-                    healthBadge.innerText = '🚨 Cloud Quota Hit';
-                    healthBadge.style.color = '#ff7b72';
-                } else if (norm.has429) {
-                    healthBadge.innerText = `🟡 ${norm.total429} 429 Hit${norm.total429 > 1 ? 's' : ''}`;
-                    healthBadge.style.color = '#f1c40f';
-                } else {
-                    healthBadge.innerText = '🟢 100% Healthy';
-                    healthBadge.style.color = '#3fb950';
-                }
-            }
-            if (healthSub) {
-                healthSub.innerText = `${norm.total429} 429 hit${norm.total429 === 1 ? '' : 's'} • ${norm.models.length} model${norm.models.length === 1 ? '' : 's'} monitored`;
+            if (updatedAtEl) {
+                const syncTitle = norm.latestUpdatedAt > 0
+                    ? `Last telemetry update: ${new Date(norm.latestUpdatedAt).toLocaleString()} • PST Date: ${norm.todayPst}`
+                    : `PST Date: ${norm.todayPst} • Awaiting live telemetry`;
+                updatedAtEl.title = syncTitle;
+                updatedAtEl.innerHTML = 'Discord Live Card: <strong style="color: #c9d1d9;">#🤖・ai-model-status</strong> • Resets 12:00 AM PST';
             }
 
             if (!tbody) return;
-            if (norm.models.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="6" style="padding: 20px; text-align: center; color: #8b949e;">No models reported yet in <code>ai_vision_status</code>.</td></tr>';
-                return;
-            }
-
-            tbody.innerHTML = norm.models.map(m => {
-                const pal = aiStatusPalette(m.status);
-                const limitLabel = (m.isLocal || !m.dailyLimit) ? '∞' : m.dailyLimit.toLocaleString();
-                const pct = (m.dailyLimit && m.dailyLimit > 0) ? Math.min(100, (m.todayOk / m.dailyLimit) * 100) : (m.todayOk > 0 ? 100 : 0);
-                const barWidth = pct > 0 ? Math.max(3, pct) : 0;
-                const barColor = pal.label === '429' ? '#f85149' : (m.dailyLimit && pct >= 80 ? '#f1c40f' : (pal.label === 'ONLINE' ? '#3fb950' : pal.bar));
+            tbody.innerHTML = norm.projects.map(p => {
+                const badge = aiProjectBadgeStyle(p.status, p.total_ok, 'modal');
+                const widthPct = p.total_ok > 0 ? Math.min(100, Math.max(4, p.pct)) : 0;
+                const barColor = badge.label === '429 LIMIT'
+                    ? '#f85149'
+                    : (p.pct >= 85 ? '#f1c40f' : (p.total_ok > 0 ? '#3fb950' : '#6e7681'));
+                const breakdownHtml = formatModelsBreakdownHtml(p);
 
                 return `
                     <tr style="border-bottom: 1px solid #21262d; transition: background 0.15s ease;" onmouseover="this.style.background='rgba(255,255,255,0.02)'" onmouseout="this.style.background='transparent'">
-                        <td style="padding: 10px 12px;">
-                            <div style="display: flex; align-items: center; gap: 8px;">
-                                <span style="font-size: 15px;">${escapeRow3Html(m.icon)}</span>
-                                <div>
-                                    <div style="font-weight: 800; color: #ffffff;">${escapeRow3Html(m.name)}</div>
-                                    <div style="font-size: 9.5px; color: #6e7681; font-family: monospace;">${escapeRow3Html(m.id || m.shortName)}</div>
-                                </div>
+                        <td style="padding: 13px 14px;">
+                            <div style="display: flex; align-items: baseline; gap: 5px; flex-wrap: wrap;">
+                                <span style="font-weight: 700; color: #f0f6fc;">${escapeRow3Html(p.display_name)}</span>
+                                <span style="font-size: 10px; color: #8b949e; font-family: monospace;">(${escapeRow3Html(p.key_suffix)})</span>
                             </div>
                         </td>
-                        <td style="padding: 10px 8px; color: #c9d1d9; font-weight: 600;">${escapeRow3Html(m.provider)}</td>
-                        <td style="padding: 10px 14px; text-align: center;">
-                            <div style="display: flex; align-items: center; gap: 8px;">
-                                <div style="flex: 1; height: 6px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden;">
-                                    <div style="width: ${barWidth}%; height: 100%; background: ${barColor}; border-radius: 3px;"></div>
-                                </div>
-                                <span style="font-size: 10px; font-weight: 800; color: #c9d1d9; min-width: 72px; text-align: right;">${m.todayOk.toLocaleString()} / ${limitLabel}</span>
+                        <td style="padding: 13px 12px;">
+                            <div style="font-size: 11px; color: #8b949e; margin-bottom: 5px; white-space: nowrap;">
+                                <strong style="color: #f0f6fc;">${p.total_ok.toLocaleString()}</strong> / ${p.daily_cap.toLocaleString()}
+                            </div>
+                            <div style="width: 100%; height: 5px; background: rgba(255,255,255,0.09); border-radius: 999px; overflow: hidden;">
+                                <div style="width: ${widthPct}%; height: 100%; background: ${barColor}; border-radius: 999px;"></div>
                             </div>
                         </td>
-                        <td style="padding: 10px 8px; text-align: center; font-weight: 800; color: ${m.hits429 > 0 ? '#ff7b72' : '#8b949e'};">${m.hits429.toLocaleString()}</td>
-                        <td style="padding: 10px 8px; text-align: center; font-family: monospace; font-size: 10px; color: ${m.first429Pst && m.first429Pst !== '—' ? '#f1c40f' : '#6e7681'};">${escapeRow3Html(m.first429Pst || '—')}</td>
-                        <td style="padding: 10px 12px; text-align: center;">
-                            <span style="background: ${pal.bg}; color: ${pal.color}; border: 1px solid ${pal.border}; padding: 2px 8px; border-radius: 4px; font-weight: 800; font-size: 9.5px; white-space: nowrap;">${escapeRow3Html(pal.label)}</span>
+                        <td style="padding: 13px 12px; font-size: 10.5px; line-height: 1.45;">
+                            ${breakdownHtml}
+                        </td>
+                        <td style="padding: 13px 10px; text-align: center; font-weight: 800; color: ${p.total_429 > 0 ? '#ff7b72' : '#c9d1d9'};">
+                            ${p.total_429.toLocaleString()}
+                        </td>
+                        <td style="padding: 13px 14px; text-align: right;">
+                            <span style="background: ${badge.bg}; color: ${badge.color}; border: 1px solid ${badge.border}; padding: 3px 9px; border-radius: 999px; font-weight: 800; font-size: 9.5px; letter-spacing: 0.3px; white-space: nowrap; display: inline-block;">${escapeRow3Html(badge.label)}</span>
                         </td>
                     </tr>
                 `;
@@ -4728,7 +4912,7 @@
         }
 
         function openAiQuotaModal() {
-            renderAiQuotaModal(cachedAiVisionData);
+            renderAiQuotaModal();
             const modal = document.getElementById('aiQuotaModal');
             if (modal) modal.style.display = 'block';
         }
@@ -5759,7 +5943,7 @@
             }
         }
 
-        const CURRENT_APP_VERSION = 'v10.3.4';
+        const CURRENT_APP_VERSION = 'v10.3.5';
         window.CURRENT_APP_VERSION = CURRENT_APP_VERSION;
         let isDeployingLive = false;
         let pendingRemoteVersion = null;

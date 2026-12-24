@@ -1,3 +1,13 @@
+## [10.3.5] - 2026-12-23
+- Redesigned AI Quota tab with four project micro-cards.
+- Rebuilt AI Quota modal comparing projects side by side.
+- Wired bot_status ai_projects_status with legacy fallback merge.
+- Auto-zeroed stale project counts across PST midnight rollovers.
+- Added Local GPU and Discord card modal footer.
+- Added non-blocking Gemini telemetry to Theater and FunFact.
+- Upgraded web dashboard suite cleanly to version 10.3.5.
+- Verified layouts via headless Chrome across three viewports.
+
 ## [10.3.4] - 2026-12-23
 - Added Row 3 AI Quota tab and inspector modal.
 - Wired AI vision telemetry into existing bot status listener.

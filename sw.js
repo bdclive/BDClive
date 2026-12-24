@@ -1,5 +1,5 @@
 // LiveCounters PWA Service Worker
-const CACHE_NAME = 'livecounters-cache-v10.3.4';
+const CACHE_NAME = 'livecounters-cache-v10.3.5';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
