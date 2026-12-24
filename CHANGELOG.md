@@ -1,3 +1,17 @@
+## [10.3.4] - 2026-12-23
+- Added Row 3 AI Quota tab and inspector modal.
+- Wired AI vision telemetry into existing bot status listener.
+- Clarified daily Today labels across Firebase Quotas micro-cards.
+- Made Firebase modal subtitles and health badge live dynamic.
+- Upgraded web dashboard suite cleanly to version 10.3.4.
+- Passed headless Chrome tests across desktop, tablet, mobile.
+
+## [Watchdog 1.1.2] - 2026-12-20
+- Moved daily Solitaire runner into pure Python Watchdog.
+- Kept Solitaire un-suspended behind windows using HWND_BOTTOM.
+- Eliminated PC Matic PowerShell script blocking popup.
+- Auto-closes Solitaire after 20 minutes to save memory.
+
 ## [10.3.3] - 2026-12-09
 - Prioritized active running bots over background per-bot cooldown holds.
 - Guarded GateKeeper status and Bot Radar against active-bot cooldowns.
@@ -29,6 +43,10 @@
 - Applied strict .99 patch rollover versioning policy.
 - Synchronized cache keys, previews, and version registry metadata.
 - Passed all automated headless Chrome verification suites.
+
+## [1.90.17] - 2026-12-13
+- Fixed bulk ticket booking crash (`newlyBookedCount` undefined error).
+- Eliminated duplicate Theater Manager process on BDC-Command server.
 
 ## [1.1.47] - 2026-12-03
 - Built Google Tasks Engine directly inside Central Command GUI.

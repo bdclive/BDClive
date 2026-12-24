@@ -3,15 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BDC LIVE v10.3.3</title>
+    <title>BDC LIVE v10.3.4</title>
     <meta name="description" content="Centralized real-time telemetry, operational statistics, and live streaming dashboard for Brian Diva Cox.">
     <!-- Open Graph & Social Preview Meta Tags -->
     <meta property="og:type" content="website">
-    <meta property="og:title" content="BDC LIVE v10.3.3">
+    <meta property="og:title" content="BDC LIVE v10.3.4">
     <meta property="og:description" content="Real-time statistics, streaming telemetry, theater sync, and central command control plane.">
     <meta property="og:image" content="./bdclive_banner.jpg">
     <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:title" content="BDC LIVE v10.3.3">
+    <meta property="twitter:title" content="BDC LIVE v10.3.4">
     <meta property="twitter:description" content="Real-time statistics, streaming telemetry, theater sync, and multi-platform command center.">
     <meta property="twitter:image" content="./bdclive_banner.jpg">
     <!-- PWA Manifest & Mobile Web App Meta Tags -->
@@ -71,7 +71,25 @@
         .box-logo { position: absolute; top: 12px; right: 15px; width: 22px; height: 22px; z-index: 40; display: flex; align-items: center; justify-content: center; pointer-events: none; }
         .box-logo svg { width: 100%; height: 100%; }
 
+        /* Row 3 Tri-Tab Header Compact Polish */
+        .row3-tab-bar button { white-space: nowrap; }
+        .row3-micro-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 6px;
+            padding: 4px 6px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-width: 0;
+            box-sizing: border-box;
+        }
         @media (max-width: 768px) {
+            .row3-tab-bar { left: 6px !important; max-width: calc(100% - 118px) !important; overflow-x: auto; scrollbar-width: none; }
+            .row3-tab-bar::-webkit-scrollbar { display: none; }
+            .row3-tab-bar button { padding: 2px 4px !important; font-size: 7.5px !important; gap: 2px !important; }
+            #tasks-header-controls, #firebase-header-controls, #ai-header-controls { right: 6px !important; gap: 3px !important; }
+            #tasks-header-controls button, #firebase-header-controls button, #ai-header-controls button { padding: 2px 4px !important; font-size: 7.5px !important; gap: 2px !important; }
             .master-command-deck { padding: 10px; border-radius: 14px; }
             #gtaWeeklyStatusBanner {
                 bottom: 16px !important;
@@ -496,6 +514,11 @@
             gap: 8px;
         }
         @media (max-width: 640px) {
+            .row3-tab-bar { box-sizing: border-box; max-width: calc(100% - 68px) !important; }
+            #tasks-header-controls, #firebase-header-controls, #ai-header-controls { right: 5px !important; gap: 2px !important; }
+            #tasks-header-controls button span, #firebase-header-controls button span, #ai-header-controls button span,
+            #tasks-header-controls button, #firebase-header-controls button, #ai-header-controls button { font-size: 0 !important; gap: 0 !important; padding: 3px 4px !important; }
+            #tasks-header-controls button i, #firebase-header-controls button i, #ai-header-controls button i { font-size: 8.5px !important; }
             .bot-radar-dual-grid {
                 grid-template-columns: 1fr !important;
             }
@@ -1037,35 +1060,45 @@
             </div>
         </div>
 
-        <!-- ROW 3 DUAL-TAB WIDGET (TASKS ⇋ FIREBASE QUOTAS) -->
+        <!-- ROW 3 TRI-TAB WIDGET (TASKS ⇋ FIREBASE QUOTAS ⇋ AI QUOTA) -->
         <div class="counter-item mirror-box" id="tasks-box" style="border-top: 3px solid var(--tasks-blue); padding: 8px 12px 5px 12px; grid-area: 3 / 2 / 4 / 4; height: 150px; position: relative; transition: border-color 0.3s ease;">
             
             <!-- ROW 3 TAB SELECTOR -->
             <div class="row3-tab-bar" style="position: absolute; top: 6px; left: 10px; display: flex; align-items: center; background: rgba(0, 0, 0, 0.55); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 7px; padding: 2px; gap: 2px; z-index: 10;">
-                <button id="row3-tab-tasks-btn" onclick="event.stopPropagation(); switchRow3Tab('tasks');" style="background: rgba(66, 133, 244, 0.25); color: #58a6ff; border: 1px solid rgba(66, 133, 244, 0.5); border-radius: 5px; padding: 2px 8px; font-size: 9px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: all 0.2s ease;" title="Switch to Google Tasks Overview">
+                <button id="row3-tab-tasks-btn" onclick="event.stopPropagation(); switchRow3Tab('tasks');" style="background: rgba(66, 133, 244, 0.25); color: #58a6ff; border: 1px solid rgba(66, 133, 244, 0.5); border-radius: 5px; padding: 2px 6px; font-size: 8.5px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; transition: all 0.2s ease; white-space: nowrap;" title="Switch to Google Tasks Overview">
                     <i class="fa-solid fa-list-check"></i> Tasks
                 </button>
-                <button id="row3-tab-firebase-btn" onclick="event.stopPropagation(); switchRow3Tab('firebase');" style="background: transparent; color: #8b949e; border: 1px solid transparent; border-radius: 5px; padding: 2px 8px; font-size: 9px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: all 0.2s ease;" title="Switch to Firebase Bandwidth & Quotas Sentinel">
+                <button id="row3-tab-firebase-btn" onclick="event.stopPropagation(); switchRow3Tab('firebase');" style="background: transparent; color: #8b949e; border: 1px solid transparent; border-radius: 5px; padding: 2px 6px; font-size: 8.5px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; transition: all 0.2s ease; white-space: nowrap;" title="Switch to Firebase Bandwidth & Quotas Sentinel">
                     <i class="fa-solid fa-fire" style="color: #ff9f43;"></i> Firebase Quotas <span id="fb-row3-dot" style="display: inline-block; width: 6px; height: 6px; background: #3fb950; border-radius: 50%; box-shadow: 0 0 5px #3fb950;"></span>
+                </button>
+                <button id="row3-tab-ai-btn" onclick="event.stopPropagation(); switchRow3Tab('ai');" style="background: transparent; color: #8b949e; border: 1px solid transparent; border-radius: 5px; padding: 2px 6px; font-size: 8.5px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; transition: all 0.2s ease; white-space: nowrap;" title="Switch to AI Vision Models & Daily Quota Sentinel">
+                    🤖 AI Quota <span id="ai-row3-dot" style="display: inline-block; width: 6px; height: 6px; background: #8b949e; border-radius: 50%; box-shadow: 0 0 5px rgba(139, 148, 158, 0.45);"></span>
                 </button>
             </div>
 
             <!-- TASKS HEADER CONTROLS -->
             <div id="tasks-header-controls" style="position: absolute; top: 6px; right: 10px; display: flex; align-items: center; gap: 5px; z-index: 10;">
-                <button id="task-sync-btn" onclick="triggerGoogleTasksSync(event)" style="background: rgba(66, 133, 244, 0.15); color: #58a6ff; border: 1px solid rgba(66, 133, 244, 0.35); border-radius: 6px; padding: 2px 7px; font-size: 8.5px; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 4px; transition: all 0.2s ease;" title="Sync Live Tasks with Google Tasks API">
+                <button id="task-sync-btn" onclick="triggerGoogleTasksSync(event)" style="background: rgba(66, 133, 244, 0.15); color: #58a6ff; border: 1px solid rgba(66, 133, 244, 0.35); border-radius: 6px; padding: 2px 7px; font-size: 8.5px; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 4px; transition: all 0.2s ease; white-space: nowrap;" title="Sync Live Tasks with Google Tasks API">
                     <i id="task-sync-icon" class="fa-solid fa-rotate"></i> <span id="task-sync-text">Sync</span>
                 </button>
-                <button onclick="openTasksBreakdownModal()" style="background: rgba(66, 133, 244, 0.15); color: #58a6ff; border: 1px solid rgba(66, 133, 244, 0.35); border-radius: 6px; padding: 2px 7px; font-size: 8.5px; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 4px; transition: all 0.2s ease;" title="View All 13 Task List Categories & Live Counts">
+                <button onclick="openTasksBreakdownModal()" style="background: rgba(66, 133, 244, 0.15); color: #58a6ff; border: 1px solid rgba(66, 133, 244, 0.35); border-radius: 6px; padding: 2px 7px; font-size: 8.5px; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 4px; transition: all 0.2s ease; white-space: nowrap;" title="View All 13 Task List Categories & Live Counts">
                     <i class="fa-solid fa-layer-group"></i> Breakdown
                 </button>
             </div>
 
             <!-- FIREBASE HEADER CONTROLS -->
             <div id="firebase-header-controls" style="display: none; position: absolute; top: 6px; right: 10px; align-items: center; gap: 5px; z-index: 10;">
-                <button id="fb-sync-btn" onclick="event.stopPropagation(); triggerFirebaseSync(event);" style="background: rgba(255, 123, 0, 0.15); color: #ff9f43; border: 1px solid rgba(255, 123, 0, 0.35); border-radius: 6px; padding: 2px 7px; font-size: 8.5px; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 4px; transition: all 0.2s ease;" title="Sync Bandwidth Metrics with Google Cloud Monitoring API">
+                <button id="fb-sync-btn" onclick="event.stopPropagation(); triggerFirebaseSync(event);" style="background: rgba(255, 123, 0, 0.15); color: #ff9f43; border: 1px solid rgba(255, 123, 0, 0.35); border-radius: 6px; padding: 2px 7px; font-size: 8.5px; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 4px; transition: all 0.2s ease; white-space: nowrap;" title="Sync Bandwidth Metrics with Google Cloud Monitoring API">
                     <i id="fb-sync-icon" class="fa-solid fa-rotate"></i> <span id="fb-sync-text">Sync</span>
                 </button>
-                <button onclick="event.stopPropagation(); openFirebaseModal();" style="background: rgba(255, 123, 0, 0.15); color: #ff9f43; border: 1px solid rgba(255, 123, 0, 0.35); border-radius: 6px; padding: 2px 7px; font-size: 8.5px; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 4px; transition: all 0.2s ease;" title="Open Full 9-Project Firebase Bandwidth Inspector">
+                <button onclick="event.stopPropagation(); openFirebaseModal();" style="background: rgba(255, 123, 0, 0.15); color: #ff9f43; border: 1px solid rgba(255, 123, 0, 0.35); border-radius: 6px; padding: 2px 7px; font-size: 8.5px; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 4px; transition: all 0.2s ease; white-space: nowrap;" title="Open Full 9-Project Firebase Bandwidth Inspector">
+                    <i class="fa-solid fa-layer-group"></i> Inspector
+                </button>
+            </div>
+
+            <!-- AI QUOTA HEADER CONTROLS -->
+            <div id="ai-header-controls" style="display: none; position: absolute; top: 6px; right: 10px; align-items: center; gap: 5px; z-index: 10;">
+                <button onclick="event.stopPropagation(); openAiQuotaModal();" style="background: rgba(163, 113, 247, 0.16); color: #bc95ff; border: 1px solid rgba(163, 113, 247, 0.4); border-radius: 6px; padding: 2px 7px; font-size: 8.5px; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 4px; transition: all 0.2s ease; white-space: nowrap;" title="Open Full AI Vision Model & Daily Quota Inspector">
                     <i class="fa-solid fa-layer-group"></i> Inspector
                 </button>
             </div>
@@ -1109,76 +1142,163 @@
 
             <!-- VIEW 2: FIREBASE BANDWIDTH SENTINEL CONTENT -->
             <div id="firebase-view-content" onclick="openFirebaseModal()" style="display: none; width: 100%; height: 100%; box-sizing: border-box; margin-top: 14px; cursor: pointer;" title="Click to open Full Firebase Fleet Bandwidth Inspector">
-                <div style="display: grid; grid-template-columns: 135px 1fr; gap: 8px; width: 100%; height: 100%; align-items: center; box-sizing: border-box;">
+                <div style="display: grid; grid-template-columns: 138px 1fr; gap: 8px; width: 100%; height: 100%; align-items: center; box-sizing: border-box;">
                     <!-- Left: Fleet Egress KPI Block -->
-                    <div style="background: rgba(255, 123, 0, 0.06); border: 1px solid rgba(255, 123, 0, 0.2); border-radius: 8px; padding: 6px 8px; text-align: center; display: flex; flex-direction: column; justify-content: center; height: 102px;">
-                        <span style="font-size: 0.60rem; color: #ff9f43; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;">🔥 Fleet Egress</span>
-                        <div id="fb-deck-today-mb" style="font-size: 1.55rem; font-weight: 800; color: #ffffff; line-height: 1.1; margin: 2px 0;">900 MB</div>
-                        <div style="font-size: 0.65rem; color: #00d2ff; font-weight: 700;"><span id="fb-deck-month-gb">7.11 GB</span> MTD</div>
+                    <div style="background: rgba(255, 123, 0, 0.06); border: 1px solid rgba(255, 123, 0, 0.22); border-radius: 8px; padding: 5px 7px; text-align: center; display: flex; flex-direction: column; justify-content: center; height: 102px; box-sizing: border-box;">
+                        <span style="font-size: 0.56rem; color: #ff9f43; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;">🔥 Fleet Egress</span>
+                        <div style="display: flex; align-items: center; justify-content: center; gap: 4px; margin: 2px 0 1px 0;">
+                            <div id="fb-deck-today-mb" style="font-size: 1.28rem; font-weight: 800; color: #ffffff; line-height: 1.05; white-space: nowrap;">-- MB</div>
+                        </div>
+                        <div style="margin: 1px 0 2px 0;">
+                            <span style="display: inline-block; font-size: 0.50rem; font-weight: 800; color: #ff9f43; background: rgba(255, 123, 0, 0.16); border: 1px solid rgba(255, 123, 0, 0.38); border-radius: 3px; padding: 0 5px; letter-spacing: 0.7px; text-transform: uppercase;">TODAY</span>
+                        </div>
+                        <div style="font-size: 0.60rem; color: #00d2ff; font-weight: 700; white-space: nowrap;"><span id="fb-deck-month-gb">-- GB</span> MTD</div>
                         <div style="margin-top: 3px;">
-                            <span id="fb-deck-health-badge" style="background: rgba(63, 185, 80, 0.15); color: #3fb950; border: 1px solid rgba(63, 185, 80, 0.3); font-size: 0.54rem; font-weight: 800; padding: 1px 4px; border-radius: 3px;">🟢 OPTIMAL</span>
+                            <span id="fb-deck-health-badge" style="background: rgba(139, 148, 158, 0.15); color: #8b949e; border: 1px solid rgba(139, 148, 158, 0.3); font-size: 0.52rem; font-weight: 800; padding: 1px 5px; border-radius: 3px; white-space: nowrap;">⏳ SYNCING</span>
                         </div>
                     </div>
 
                     <!-- Right: Top 4 Active Projects Micro-Cards (2x2 Grid) -->
-                    <div id="fb-deck-projects-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; height: 102px;">
-                        <!-- Micro Project Card 1: WOS -->
-                        <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 6px; padding: 4px 6px; display: flex; flex-direction: column; justify-content: space-between;">
-                            <div style="display: flex; justify-content: space-between; align-items: center;">
-                                <span style="font-size: 0.62rem; font-weight: 700; color: #ffffff;">❄️ WOS Dashboard</span>
-                                <span id="fb-p1-today" style="font-size: 0.60rem; font-weight: 800; color: #f1c40f;">558 MB</span>
+                    <div id="fb-deck-projects-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; height: 102px; min-width: 0;">
+                        <!-- Micro Project Card 1 -->
+                        <div class="row3-micro-card">
+                            <div style="display: flex; justify-content: space-between; align-items: center; gap: 4px; min-width: 0;">
+                                <span id="fb-p1-name" style="font-size: 0.60rem; font-weight: 700; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">❄️ WOS Dashboard</span>
+                                <span id="fb-p1-today" style="font-size: 0.56rem; font-weight: 800; color: #ff9f43; white-space: nowrap; flex-shrink: 0;">Today: -- MB</span>
                             </div>
-                            <div style="width: 100%; height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; overflow: hidden; margin: 3px 0;">
-                                <div id="fb-p1-bar" style="width: 44.6%; height: 100%; background: #f1c40f; border-radius: 2px;"></div>
+                            <div style="width: 100%; height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; overflow: hidden; margin: 2px 0;">
+                                <div id="fb-p1-bar" style="width: 0%; height: 100%; background: #8b949e; border-radius: 2px; transition: width 0.3s ease;"></div>
                             </div>
-                            <div style="display: flex; justify-content: space-between; font-size: 0.54rem; color: #8b949e;">
-                                <span>Used: <strong id="fb-p1-pct" style="color: #c9d1d9;">44.6%</strong></span>
-                                <span>10 GB Quota</span>
-                            </div>
-                        </div>
-
-                        <!-- Micro Project Card 2: Theater -->
-                        <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 6px; padding: 4px 6px; display: flex; flex-direction: column; justify-content: space-between;">
-                            <div style="display: flex; justify-content: space-between; align-items: center;">
-                                <span style="font-size: 0.62rem; font-weight: 700; color: #ffffff;">🎬 Brian's Theater</span>
-                                <span id="fb-p2-today" style="font-size: 0.60rem; font-weight: 800; color: #3fb950;">290 MB</span>
-                            </div>
-                            <div style="width: 100%; height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; overflow: hidden; margin: 3px 0;">
-                                <div id="fb-p2-bar" style="width: 20.8%; height: 100%; background: #3fb950; border-radius: 2px;"></div>
-                            </div>
-                            <div style="display: flex; justify-content: space-between; font-size: 0.54rem; color: #8b949e;">
-                                <span>Used: <strong id="fb-p2-pct" style="color: #c9d1d9;">20.8%</strong></span>
-                                <span>10 GB Quota</span>
+                            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.52rem; color: #8b949e; white-space: nowrap; gap: 4px;">
+                                <span id="fb-p1-quota"><span id="fb-p1-month">--</span> / <span id="fb-p1-limit">10 GB</span> (<strong id="fb-p1-pct" style="color: #c9d1d9;">--%</strong>)</span>
+                                <span style="color: #6e7681;">MTD</span>
                             </div>
                         </div>
 
-                        <!-- Micro Project Card 3: Tasks & Counters -->
-                        <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 6px; padding: 4px 6px; display: flex; flex-direction: column; justify-content: space-between;">
-                            <div style="display: flex; justify-content: space-between; align-items: center;">
-                                <span style="font-size: 0.62rem; font-weight: 700; color: #ffffff;">📋 Live Counters</span>
-                                <span id="fb-p3-today" style="font-size: 0.60rem; font-weight: 800; color: #3fb950;">52 MB</span>
+                        <!-- Micro Project Card 2 -->
+                        <div class="row3-micro-card">
+                            <div style="display: flex; justify-content: space-between; align-items: center; gap: 4px; min-width: 0;">
+                                <span id="fb-p2-name" style="font-size: 0.60rem; font-weight: 700; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">🎬 Brian's Theater</span>
+                                <span id="fb-p2-today" style="font-size: 0.56rem; font-weight: 800; color: #ff9f43; white-space: nowrap; flex-shrink: 0;">Today: -- MB</span>
                             </div>
-                            <div style="width: 100%; height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; overflow: hidden; margin: 3px 0;">
-                                <div id="fb-p3-bar" style="width: 4.3%; height: 100%; background: #3fb950; border-radius: 2px;"></div>
+                            <div style="width: 100%; height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; overflow: hidden; margin: 2px 0;">
+                                <div id="fb-p2-bar" style="width: 0%; height: 100%; background: #8b949e; border-radius: 2px; transition: width 0.3s ease;"></div>
                             </div>
-                            <div style="display: flex; justify-content: space-between; font-size: 0.54rem; color: #8b949e;">
-                                <span>Used: <strong id="fb-p3-pct" style="color: #c9d1d9;">4.3%</strong></span>
-                                <span>10 GB Quota</span>
+                            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.52rem; color: #8b949e; white-space: nowrap; gap: 4px;">
+                                <span id="fb-p2-quota"><span id="fb-p2-month">--</span> / <span id="fb-p2-limit">10 GB</span> (<strong id="fb-p2-pct" style="color: #c9d1d9;">--%</strong>)</span>
+                                <span style="color: #6e7681;">MTD</span>
                             </div>
                         </div>
 
-                        <!-- Micro Project Card 4: Dasher Tracker -->
-                        <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 6px; padding: 4px 6px; display: flex; flex-direction: column; justify-content: space-between;">
-                            <div style="display: flex; justify-content: space-between; align-items: center;">
-                                <span style="font-size: 0.62rem; font-weight: 700; color: #ffffff;">🚗 Dasher Tracker</span>
-                                <span id="fb-p4-today" style="font-size: 0.60rem; font-weight: 800; color: #3fb950;">0.6 MB</span>
+                        <!-- Micro Project Card 3 -->
+                        <div class="row3-micro-card">
+                            <div style="display: flex; justify-content: space-between; align-items: center; gap: 4px; min-width: 0;">
+                                <span id="fb-p3-name" style="font-size: 0.60rem; font-weight: 700; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">📋 Live Counters</span>
+                                <span id="fb-p3-today" style="font-size: 0.56rem; font-weight: 800; color: #ff9f43; white-space: nowrap; flex-shrink: 0;">Today: -- MB</span>
                             </div>
-                            <div style="width: 100%; height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; overflow: hidden; margin: 3px 0;">
-                                <div id="fb-p4-bar" style="width: 1.0%; height: 100%; background: #3fb950; border-radius: 2px;"></div>
+                            <div style="width: 100%; height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; overflow: hidden; margin: 2px 0;">
+                                <div id="fb-p3-bar" style="width: 0%; height: 100%; background: #8b949e; border-radius: 2px; transition: width 0.3s ease;"></div>
                             </div>
-                            <div style="display: flex; justify-content: space-between; font-size: 0.54rem; color: #8b949e;">
-                                <span>Used: <strong id="fb-p4-pct" style="color: #c9d1d9;">0.1%</strong></span>
-                                <span>10 GB Quota</span>
+                            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.52rem; color: #8b949e; white-space: nowrap; gap: 4px;">
+                                <span id="fb-p3-quota"><span id="fb-p3-month">--</span> / <span id="fb-p3-limit">10 GB</span> (<strong id="fb-p3-pct" style="color: #c9d1d9;">--%</strong>)</span>
+                                <span style="color: #6e7681;">MTD</span>
+                            </div>
+                        </div>
+
+                        <!-- Micro Project Card 4 -->
+                        <div class="row3-micro-card">
+                            <div style="display: flex; justify-content: space-between; align-items: center; gap: 4px; min-width: 0;">
+                                <span id="fb-p4-name" style="font-size: 0.60rem; font-weight: 700; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">🚗 Dasher Tracker</span>
+                                <span id="fb-p4-today" style="font-size: 0.56rem; font-weight: 800; color: #ff9f43; white-space: nowrap; flex-shrink: 0;">Today: -- MB</span>
+                            </div>
+                            <div style="width: 100%; height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; overflow: hidden; margin: 2px 0;">
+                                <div id="fb-p4-bar" style="width: 0%; height: 100%; background: #8b949e; border-radius: 2px; transition: width 0.3s ease;"></div>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.52rem; color: #8b949e; white-space: nowrap; gap: 4px;">
+                                <span id="fb-p4-quota"><span id="fb-p4-month">--</span> / <span id="fb-p4-limit">10 GB</span> (<strong id="fb-p4-pct" style="color: #c9d1d9;">--%</strong>)</span>
+                                <span style="color: #6e7681;">MTD</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW 3: AI VISION QUOTA SENTINEL CONTENT -->
+            <div id="ai-view-content" onclick="openAiQuotaModal()" style="display: none; width: 100%; height: 100%; box-sizing: border-box; margin-top: 14px; cursor: pointer;" title="Click to open Full AI Vision Model & Daily Quota Inspector">
+                <div style="display: grid; grid-template-columns: 138px 1fr; gap: 8px; width: 100%; height: 100%; align-items: center; box-sizing: border-box;">
+                    <!-- Left: Active AI KPI Block -->
+                    <div style="background: rgba(163, 113, 247, 0.08); border: 1px solid rgba(163, 113, 247, 0.28); border-radius: 8px; padding: 5px 7px; text-align: center; display: flex; flex-direction: column; justify-content: center; height: 102px; box-sizing: border-box; min-width: 0;">
+                        <span style="font-size: 0.56rem; color: #bc95ff; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;">🤖 Active AI</span>
+                        <div id="ai-deck-active-model" style="font-size: 0.78rem; font-weight: 800; color: #ffffff; line-height: 1.15; margin: 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Awaiting sync...</div>
+                        <div style="display: flex; align-items: center; justify-content: center; gap: 4px; margin: 1px 0;">
+                            <span id="ai-deck-today-calls" style="font-size: 1.05rem; font-weight: 800; color: #00d2ff; line-height: 1;">--</span>
+                            <span style="font-size: 0.48rem; font-weight: 800; color: #bc95ff; background: rgba(163, 113, 247, 0.18); border: 1px solid rgba(163, 113, 247, 0.38); border-radius: 3px; padding: 0 4px; letter-spacing: 0.5px; text-transform: uppercase;">TODAY</span>
+                        </div>
+                        <div id="ai-deck-reset" style="font-size: 0.53rem; color: #8b949e; font-weight: 700; white-space: nowrap;">Reset: --</div>
+                        <div style="margin-top: 3px;">
+                            <span id="ai-deck-health-badge" style="background: rgba(139, 148, 158, 0.15); color: #8b949e; border: 1px solid rgba(139, 148, 158, 0.3); font-size: 0.52rem; font-weight: 800; padding: 1px 5px; border-radius: 3px; white-space: nowrap;">⏳ AWAITING SYNC</span>
+                        </div>
+                    </div>
+
+                    <!-- Right: 4 AI Model Slots Micro-Cards (2x2 Grid) -->
+                    <div id="ai-deck-models-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; height: 102px; min-width: 0;">
+                        <!-- Slot 1: Local Qwen -->
+                        <div class="row3-micro-card">
+                            <div style="display: flex; justify-content: space-between; align-items: center; gap: 4px; min-width: 0;">
+                                <span id="ai-m1-name" style="font-size: 0.60rem; font-weight: 700; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">🖥️ Local Qwen</span>
+                                <span id="ai-m1-calls" style="font-size: 0.55rem; font-weight: 800; color: #c9d1d9; white-space: nowrap; flex-shrink: 0;">-- / ∞</span>
+                            </div>
+                            <div style="width: 100%; height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; overflow: hidden; margin: 2px 0;">
+                                <div id="ai-m1-bar" style="width: 0%; height: 100%; background: #8b949e; border-radius: 2px; transition: width 0.3s ease;"></div>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.51rem; color: #8b949e; white-space: nowrap; gap: 4px;">
+                                <span id="ai-m1-status" style="font-weight: 800; color: #8b949e;">STANDBY</span>
+                                <span id="ai-m1-sub">Local GPU</span>
+                            </div>
+                        </div>
+
+                        <!-- Slot 2: 3.1 Flash-Lite -->
+                        <div class="row3-micro-card">
+                            <div style="display: flex; justify-content: space-between; align-items: center; gap: 4px; min-width: 0;">
+                                <span id="ai-m2-name" style="font-size: 0.60rem; font-weight: 700; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">⚡ 3.1 Flash-Lite</span>
+                                <span id="ai-m2-calls" style="font-size: 0.55rem; font-weight: 800; color: #c9d1d9; white-space: nowrap; flex-shrink: 0;">-- / --</span>
+                            </div>
+                            <div style="width: 100%; height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; overflow: hidden; margin: 2px 0;">
+                                <div id="ai-m2-bar" style="width: 0%; height: 100%; background: #8b949e; border-radius: 2px; transition: width 0.3s ease;"></div>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.51rem; color: #8b949e; white-space: nowrap; gap: 4px;">
+                                <span id="ai-m2-status" style="font-weight: 800; color: #8b949e;">STANDBY</span>
+                                <span id="ai-m2-sub">0 429s</span>
+                            </div>
+                        </div>
+
+                        <!-- Slot 3: 3.5 Flash-Lite -->
+                        <div class="row3-micro-card">
+                            <div style="display: flex; justify-content: space-between; align-items: center; gap: 4px; min-width: 0;">
+                                <span id="ai-m3-name" style="font-size: 0.60rem; font-weight: 700; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">⚡ 3.5 Flash-Lite</span>
+                                <span id="ai-m3-calls" style="font-size: 0.55rem; font-weight: 800; color: #c9d1d9; white-space: nowrap; flex-shrink: 0;">-- / --</span>
+                            </div>
+                            <div style="width: 100%; height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; overflow: hidden; margin: 2px 0;">
+                                <div id="ai-m3-bar" style="width: 0%; height: 100%; background: #8b949e; border-radius: 2px; transition: width 0.3s ease;"></div>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.51rem; color: #8b949e; white-space: nowrap; gap: 4px;">
+                                <span id="ai-m3-status" style="font-weight: 800; color: #8b949e;">STANDBY</span>
+                                <span id="ai-m3-sub">0 429s</span>
+                            </div>
+                        </div>
+
+                        <!-- Slot 4: 3.5 / 3.6 Flash -->
+                        <div class="row3-micro-card">
+                            <div style="display: flex; justify-content: space-between; align-items: center; gap: 4px; min-width: 0;">
+                                <span id="ai-m4-name" style="font-size: 0.60rem; font-weight: 700; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">✨ 3.5 / 3.6 Flash</span>
+                                <span id="ai-m4-calls" style="font-size: 0.55rem; font-weight: 800; color: #c9d1d9; white-space: nowrap; flex-shrink: 0;">-- / --</span>
+                            </div>
+                            <div style="width: 100%; height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; overflow: hidden; margin: 2px 0;">
+                                <div id="ai-m4-bar" style="width: 0%; height: 100%; background: #8b949e; border-radius: 2px; transition: width 0.3s ease;"></div>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.51rem; color: #8b949e; white-space: nowrap; gap: 4px;">
+                                <span id="ai-m4-status" style="font-weight: 800; color: #8b949e;">STANDBY</span>
+                                <span id="ai-m4-sub">0 429s</span>
                             </div>
                         </div>
                     </div>
@@ -1787,18 +1907,18 @@
             <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px;">
                 <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 8px 12px;">
                     <div style="font-size: 9.5px; font-weight: 700; color: #8b949e; text-transform: uppercase;">Today's Total Egress</div>
-                    <div id="modal-fb-today-mb" style="font-size: 1.4rem; font-weight: 800; color: #ffffff; margin-top: 2px;">900.5 MB</div>
-                    <div id="modal-fb-today-sub" style="font-size: 9px; color: #8b949e;">0.88 GB transferred today</div>
+                    <div id="modal-fb-today-mb" style="font-size: 1.4rem; font-weight: 800; color: #ffffff; margin-top: 2px;">-- MB</div>
+                    <div id="modal-fb-today-sub" style="font-size: 9px; color: #8b949e;">-- GB transferred today</div>
                 </div>
                 <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 8px 12px;">
                     <div style="font-size: 9.5px; font-weight: 700; color: #8b949e; text-transform: uppercase;">Month-to-Date Egress</div>
-                    <div id="modal-fb-month-gb" style="font-size: 1.4rem; font-weight: 800; color: #00d2ff; margin-top: 2px;">7.11 GB</div>
-                    <div id="modal-fb-month-sub" style="font-size: 9px; color: #8b949e;">7,280 MB cumulative</div>
+                    <div id="modal-fb-month-gb" style="font-size: 1.4rem; font-weight: 800; color: #00d2ff; margin-top: 2px;">-- GB</div>
+                    <div id="modal-fb-month-sub" style="font-size: 9px; color: #8b949e;">-- MB cumulative</div>
                 </div>
                 <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 8px 12px;">
                     <div style="font-size: 9.5px; font-weight: 700; color: #8b949e; text-transform: uppercase;">Fleet Quota Health</div>
-                    <div id="modal-fb-health-badge" style="font-size: 1.15rem; font-weight: 800; color: #3fb950; margin-top: 4px;">🟢 100% Operational</div>
-                    <div style="font-size: 9px; color: #8b949e;">0 Overages • 9 Monitored</div>
+                    <div id="modal-fb-health-badge" style="font-size: 1.15rem; font-weight: 800; color: #8b949e; margin-top: 4px;">⏳ Syncing...</div>
+                    <div id="modal-fb-health-sub" style="font-size: 9px; color: #8b949e;">Awaiting telemetry</div>
                 </div>
                 <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 8px 12px;">
                     <div style="font-size: 9.5px; font-weight: 700; color: #8b949e; text-transform: uppercase;">Automated Report</div>
@@ -1830,6 +1950,77 @@
             <div style="margin-top: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: #6e7681;">
                 <span id="modal-fb-updated-at">Telemetry Synced: Live Cloud Monitoring</span>
                 <span>Spark Free Tier: 10 GB/mo Realtime DB + 10 GB/mo Hosting</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI VISION MODEL & DAILY QUOTA SENTINEL MODAL -->
+    <div id="aiQuotaModal" class="modal">
+        <div class="modal-content" style="border-color: #a371f7; max-width: 980px; width: 94%; background: #0d1117; max-height: 88vh; display: flex; flex-direction: column; box-shadow: 0 16px 48px rgba(0,0,0,0.85), 0 0 28px rgba(163, 113, 247, 0.28);">
+            <!-- Modal Header -->
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #30363d; padding-bottom: 12px; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <div style="width: 32px; height: 32px; background: linear-gradient(135deg, #a371f7 0%, #00d2ff 100%); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; box-shadow: 0 0 12px rgba(163, 113, 247, 0.35);">🤖</div>
+                    <div>
+                        <h3 style="margin: 0; color: #ffffff; font-size: 16px; font-weight: 800; letter-spacing: 0.5px;">AI Vision Model & Daily Quota Sentinel</h3>
+                        <p style="margin: 2px 0 0 0; font-size: 11px; color: #8b949e;">bot_status.ai_vision_status • Local GPU + Gemini Cloud Failover Monitor</p>
+                    </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                    <span id="modal-ai-mode-pill" style="background: rgba(63, 185, 80, 0.14); color: #3fb950; border: 1px solid rgba(63, 185, 80, 0.35); padding: 4px 10px; border-radius: 6px; font-size: 10.5px; font-weight: 800;">🔕 Zero DM Spam Mode</span>
+                    <span class="close-modal" onclick="closeAiQuotaModal()" style="position: static; font-size: 24px; line-height: 1; cursor: pointer; color: #8b949e; margin-left: 4px;">&times;</span>
+                </div>
+            </div>
+
+            <!-- Summary KPI Strip -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin-bottom: 12px;">
+                <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 8px 12px;">
+                    <div style="font-size: 9.5px; font-weight: 700; color: #8b949e; text-transform: uppercase;">Active Engine</div>
+                    <div id="modal-ai-active-engine" style="font-size: 1.15rem; font-weight: 800; color: #bc95ff; margin-top: 3px;">Awaiting sync...</div>
+                    <div id="modal-ai-active-provider" style="font-size: 9px; color: #8b949e;">Waiting for bot_status</div>
+                </div>
+                <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 8px 12px;">
+                    <div style="font-size: 9.5px; font-weight: 700; color: #8b949e; text-transform: uppercase;">Today Cloud Calls</div>
+                    <div id="modal-ai-today-calls" style="font-size: 1.4rem; font-weight: 800; color: #00d2ff; margin-top: 2px;">--</div>
+                    <div id="modal-ai-today-sub" style="font-size: 9px; color: #8b949e;">Daily calls across cloud models</div>
+                </div>
+                <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 8px 12px;">
+                    <div style="font-size: 9.5px; font-weight: 700; color: #8b949e; text-transform: uppercase;">Quota Health</div>
+                    <div id="modal-ai-health-badge" style="font-size: 1.15rem; font-weight: 800; color: #8b949e; margin-top: 4px;">⏳ Awaiting Sync</div>
+                    <div id="modal-ai-health-sub" style="font-size: 9px; color: #8b949e;">0 429 hits • 0 monitored</div>
+                </div>
+                <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 8px 12px;">
+                    <div style="font-size: 9.5px; font-weight: 700; color: #8b949e; text-transform: uppercase;">Reset Countdown</div>
+                    <div id="modal-ai-reset-countdown" style="font-size: 1.25rem; font-weight: 800; color: #ff9f43; margin-top: 3px;">--</div>
+                    <div style="font-size: 9px; color: #8b949e;">Daily reset at 12:00 AM PST</div>
+                </div>
+            </div>
+
+            <!-- Detailed Model Table -->
+            <div style="overflow-x: auto; overflow-y: auto; flex: 1; border: 1px solid #30363d; border-radius: 8px; background: #161b22; max-height: 52vh;">
+                <table style="width: 100%; border-collapse: collapse; font-size: 11px; text-align: left; min-width: 640px;">
+                    <thead>
+                        <tr style="background: #21262d; border-bottom: 1px solid #30363d; color: #8b949e; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;">
+                            <th style="padding: 10px 12px;">Model</th>
+                            <th style="padding: 10px 8px;">Provider</th>
+                            <th style="padding: 10px 14px; text-align: center; width: 210px;">Today Calls / Daily Limit</th>
+                            <th style="padding: 10px 8px; text-align: center;">429 Hits</th>
+                            <th style="padding: 10px 8px; text-align: center;">1st 429 @ PST</th>
+                            <th style="padding: 10px 12px; text-align: center;">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ai-quota-table-body">
+                        <tr>
+                            <td colspan="6" style="padding: 20px; text-align: center; color: #8b949e; font-weight: 600;">Awaiting live telemetry from <code>bot_status.ai_vision_status</code>...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Modal Footer Note -->
+            <div style="margin-top: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: #6e7681; flex-wrap: wrap; gap: 6px;">
+                <span id="modal-ai-updated-at">Telemetry Synced: Awaiting bot_status.ai_vision_status...</span>
+                <span>Discord Live PNG Monitor: <strong style="color: #bc95ff;">#🤖・ai-model-status</strong> • Zero DM Spam Mode</span>
             </div>
         </div>
     </div>
@@ -3053,6 +3244,21 @@
                 if (typeof updateBotOperationsRadarDom === 'function') {
                     updateBotOperationsRadarDom();
                 }
+                if (val.ai_vision_status && typeof val.ai_vision_status === 'object') {
+                    if (typeof renderAiQuotaDeck === 'function') {
+                        renderAiQuotaDeck(val.ai_vision_status);
+                    }
+                    if (typeof renderAiQuotaModal === 'function') {
+                        renderAiQuotaModal(val.ai_vision_status);
+                    }
+                } else if (!cachedAiVisionData) {
+                    if (typeof renderAiQuotaDeck === 'function') {
+                        renderAiQuotaDeck(null);
+                    }
+                    if (typeof renderAiQuotaModal === 'function') {
+                        renderAiQuotaModal(null);
+                    }
+                }
             }
         });
 
@@ -3895,56 +4101,80 @@
         window.renderTasksBreakdownTable = renderTasksBreakdownTable;
 
         // ==========================================
-        // ROW 3 DUAL-TAB & FIREBASE BANDWIDTH SENTINEL
+        // ROW 3 TRI-TAB, FIREBASE SENTINEL & AI QUOTA SENTINEL
         // ==========================================
         let activeRow3Tab = 'tasks';
         let cachedFirebaseData = null;
+        let cachedAiVisionData = null;
         let isFirebaseSyncing = false;
+
+        function escapeRow3Html(val) {
+            return String(val ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
 
         function switchRow3Tab(tabName) {
             activeRow3Tab = tabName;
             const tasksView = document.getElementById('tasks-view-content');
             const fbView = document.getElementById('firebase-view-content');
+            const aiView = document.getElementById('ai-view-content');
             const tasksControls = document.getElementById('tasks-header-controls');
             const fbControls = document.getElementById('firebase-header-controls');
+            const aiControls = document.getElementById('ai-header-controls');
             const tasksBtn = document.getElementById('row3-tab-tasks-btn');
             const fbBtn = document.getElementById('row3-tab-firebase-btn');
+            const aiBtn = document.getElementById('row3-tab-ai-btn');
             const box = document.getElementById('tasks-box');
 
+            const resetBtn = (btn) => {
+                if (!btn) return;
+                btn.style.background = 'transparent';
+                btn.style.border = '1px solid transparent';
+                btn.style.color = '#8b949e';
+            };
+            resetBtn(tasksBtn);
+            resetBtn(fbBtn);
+            resetBtn(aiBtn);
+
+            if (tasksView) tasksView.style.display = 'none';
+            if (fbView) fbView.style.display = 'none';
+            if (aiView) aiView.style.display = 'none';
+            if (tasksControls) tasksControls.style.display = 'none';
+            if (fbControls) fbControls.style.display = 'none';
+            if (aiControls) aiControls.style.display = 'none';
+
             if (tabName === 'firebase') {
-                if (tasksView) tasksView.style.display = 'none';
                 if (fbView) fbView.style.display = 'block';
-                if (tasksControls) tasksControls.style.display = 'none';
                 if (fbControls) fbControls.style.display = 'flex';
                 if (box) box.style.borderTop = '3px solid #ff7b00';
-
                 if (fbBtn) {
                     fbBtn.style.background = 'rgba(255, 123, 0, 0.25)';
                     fbBtn.style.border = '1px solid rgba(255, 123, 0, 0.5)';
                     fbBtn.style.color = '#ff9f43';
                 }
-                if (tasksBtn) {
-                    tasksBtn.style.background = 'transparent';
-                    tasksBtn.style.border = '1px solid transparent';
-                    tasksBtn.style.color = '#8b949e';
-                }
                 loadFirebaseBandwidthData();
+            } else if (tabName === 'ai') {
+                if (aiView) aiView.style.display = 'block';
+                if (aiControls) aiControls.style.display = 'flex';
+                if (box) box.style.borderTop = '3px solid #a371f7';
+                if (aiBtn) {
+                    aiBtn.style.background = 'rgba(163, 113, 247, 0.26)';
+                    aiBtn.style.border = '1px solid rgba(163, 113, 247, 0.55)';
+                    aiBtn.style.color = '#bc95ff';
+                }
+                renderAiQuotaDeck(cachedAiVisionData);
             } else {
                 if (tasksView) tasksView.style.display = 'grid';
-                if (fbView) fbView.style.display = 'none';
                 if (tasksControls) tasksControls.style.display = 'flex';
-                if (fbControls) fbControls.style.display = 'none';
                 if (box) box.style.borderTop = '3px solid var(--tasks-blue)';
-
                 if (tasksBtn) {
                     tasksBtn.style.background = 'rgba(66, 133, 244, 0.25)';
                     tasksBtn.style.border = '1px solid rgba(66, 133, 244, 0.5)';
                     tasksBtn.style.color = '#58a6ff';
-                }
-                if (fbBtn) {
-                    fbBtn.style.background = 'transparent';
-                    fbBtn.style.border = '1px solid transparent';
-                    fbBtn.style.color = '#8b949e';
                 }
             }
         }
@@ -3988,28 +4218,47 @@
             const healthBadge = document.getElementById('fb-deck-health-badge');
             const dot = document.getElementById('fb-row3-dot');
 
-            if (todayEl) todayEl.innerText = `${data.total_today_mb || 0} MB`;
-            if (monthEl) monthEl.innerText = `${data.total_month_gb || 0} GB`;
+            const totalTodayMb = Number(data.total_today_mb || 0);
+            const totalMonthGb = Number(data.total_month_gb || (Number(data.total_month_mb || 0) / 1024));
+            if (todayEl) todayEl.innerText = `${totalTodayMb.toFixed(1)} MB`;
+            if (monthEl) monthEl.innerText = `${totalMonthGb.toFixed(2)} GB`;
 
-            let hasWarning = false;
-            let hasElevated = false;
+            let warningCount = 0;
+            let elevatedCount = 0;
 
-            const projects = data.projects || [];
+            const projects = Array.isArray(data.projects) ? data.projects : [];
             projects.forEach((p, idx) => {
-                if (p.status === 'WARNING') hasWarning = true;
-                if (p.status === 'ELEVATED') hasElevated = true;
+                if (p.status === 'WARNING') warningCount++;
+                if (p.status === 'ELEVATED') elevatedCount++;
 
                 // Update micro cards (1 to 4)
                 const pNum = idx + 1;
                 if (pNum <= 4) {
+                    const nameNode = document.getElementById(`fb-p${pNum}-name`);
                     const todayNode = document.getElementById(`fb-p${pNum}-today`);
+                    const monthNode = document.getElementById(`fb-p${pNum}-month`);
+                    const limitNode = document.getElementById(`fb-p${pNum}-limit`);
                     const pctNode = document.getElementById(`fb-p${pNum}-pct`);
                     const barNode = document.getElementById(`fb-p${pNum}-bar`);
 
-                    if (todayNode) todayNode.innerText = `${p.today_mb} MB`;
-                    if (pctNode) pctNode.innerText = `${p.used_pct}%`;
+                    const pToday = Number(p.today_mb || 0);
+                    const pMonthMb = Number(p.month_mb || 0);
+                    const pMonthGb = p.month_gb !== undefined ? Number(p.month_gb) : (pMonthMb / 1024);
+                    const pQuotaGb = Number(p.quota_gb || 10);
+                    const pUsedPct = Number(p.used_pct || 0);
+                    const monthStr = pMonthMb >= 1024 ? `${pMonthGb.toFixed(2)} GB` : `${pMonthMb.toFixed(1)} MB`;
+
+                    const shortDisplayName = p.name === 'Google Tasks & Counters' ? 'Live Counters' : (p.name || p.id || 'Project');
+                    if (nameNode) nameNode.innerText = `${p.icon || '🔥'} ${shortDisplayName}`;
+                    if (todayNode) {
+                        todayNode.innerText = `Today: ${pToday.toFixed(1)} MB`;
+                        todayNode.style.color = p.status === 'WARNING' ? '#ff7b72' : (p.status === 'ELEVATED' ? '#f1c40f' : '#3fb950');
+                    }
+                    if (monthNode) monthNode.innerText = monthStr;
+                    if (limitNode) limitNode.innerText = `${pQuotaGb} GB`;
+                    if (pctNode) pctNode.innerText = `${pUsedPct.toFixed(1)}%`;
                     if (barNode) {
-                        barNode.style.width = `${Math.min(100, Math.max(3, p.used_pct))}%`;
+                        barNode.style.width = `${Math.min(100, Math.max(pUsedPct > 0 ? 3 : 0, pUsedPct))}%`;
                         if (p.status === 'WARNING') barNode.style.background = '#f85149';
                         else if (p.status === 'ELEVATED') barNode.style.background = '#f1c40f';
                         else barNode.style.background = '#3fb950';
@@ -4018,24 +4267,24 @@
             });
 
             if (healthBadge) {
-                if (hasWarning) {
-                    healthBadge.innerText = '🚨 WARNING';
+                if (warningCount > 0) {
+                    healthBadge.innerText = warningCount > 1 ? `🚨 ${warningCount} WARNINGS` : '🚨 WARNING';
                     healthBadge.style.color = '#ff7b72';
                     healthBadge.style.background = 'rgba(248, 81, 73, 0.15)';
                     healthBadge.style.borderColor = 'rgba(248, 81, 73, 0.35)';
-                    if (dot) dot.style.background = '#f85149';
-                } else if (hasElevated) {
+                    if (dot) { dot.style.background = '#f85149'; dot.style.boxShadow = '0 0 5px #f85149'; }
+                } else if (elevatedCount > 0) {
                     healthBadge.innerText = '🟡 ELEVATED';
                     healthBadge.style.color = '#f1c40f';
                     healthBadge.style.background = 'rgba(241, 196, 15, 0.15)';
                     healthBadge.style.borderColor = 'rgba(241, 196, 15, 0.35)';
-                    if (dot) dot.style.background = '#f1c40f';
+                    if (dot) { dot.style.background = '#f1c40f'; dot.style.boxShadow = '0 0 5px #f1c40f'; }
                 } else {
                     healthBadge.innerText = '🟢 OPTIMAL';
                     healthBadge.style.color = '#3fb950';
                     healthBadge.style.background = 'rgba(63, 185, 80, 0.15)';
                     healthBadge.style.borderColor = 'rgba(63, 185, 80, 0.3)';
-                    if (dot) dot.style.background = '#3fb950';
+                    if (dot) { dot.style.background = '#3fb950'; dot.style.boxShadow = '0 0 5px #3fb950'; }
                 }
             }
         }
@@ -4044,16 +4293,59 @@
             if (!data) return;
             const tbody = document.getElementById('firebase-table-body');
             const todayMb = document.getElementById('modal-fb-today-mb');
+            const todaySub = document.getElementById('modal-fb-today-sub');
             const monthGb = document.getElementById('modal-fb-month-gb');
+            const monthSub = document.getElementById('modal-fb-month-sub');
             const updatedAt = document.getElementById('modal-fb-updated-at');
             const healthBadge = document.getElementById('modal-fb-health-badge');
+            const healthSub = document.getElementById('modal-fb-health-sub');
 
-            if (todayMb) todayMb.innerText = `${data.total_today_mb || 0} MB`;
-            if (monthGb) monthGb.innerText = `${data.total_month_gb || 0} GB`;
+            const totalTodayMbVal = Number(data.total_today_mb || 0);
+            const totalMonthMbVal = Number(data.total_month_mb || 0);
+            const totalMonthGbVal = Number(data.total_month_gb || (totalMonthMbVal / 1024));
+
+            if (todayMb) todayMb.innerText = `${totalTodayMbVal.toLocaleString(undefined, { maximumFractionDigits: 2 })} MB`;
+            if (todaySub) todaySub.innerText = `${(totalTodayMbVal / 1024).toFixed(2)} GB transferred today`;
+            if (monthGb) monthGb.innerText = `${totalMonthGbVal.toFixed(2)} GB`;
+            if (monthSub) monthSub.innerText = `${Math.round(totalMonthMbVal).toLocaleString()} MB cumulative`;
             if (updatedAt) updatedAt.innerText = `Telemetry Synced: ${data.updated_at_display || 'Live Cloud Monitoring'}`;
 
+            const projects = Array.isArray(data.projects) ? data.projects : [];
+            let warningCount = 0;
+            let elevatedCount = 0;
+            let optimalCount = 0;
+            let overageCount = 0;
+
+            projects.forEach(p => {
+                if (Number(p.used_pct || 0) >= 100) overageCount++;
+                if (p.status === 'WARNING') warningCount++;
+                else if (p.status === 'ELEVATED') elevatedCount++;
+                else optimalCount++;
+            });
+
+            if (healthBadge) {
+                if (warningCount > 0) {
+                    healthBadge.innerText = `🚨 ${warningCount} Warning${warningCount > 1 ? 's' : ''}`;
+                    healthBadge.style.color = '#ff7b72';
+                } else if (elevatedCount > 0) {
+                    healthBadge.innerText = `🟡 ${elevatedCount} Elevated`;
+                    healthBadge.style.color = '#f1c40f';
+                } else {
+                    healthBadge.innerText = '🟢 100% Operational';
+                    healthBadge.style.color = '#3fb950';
+                }
+            }
+            if (healthSub) {
+                const parts = [];
+                if (overageCount > 0) parts.push(`${overageCount} Overage${overageCount > 1 ? 's' : ''}`);
+                if (warningCount > 0) parts.push(`${warningCount} Warning`);
+                if (elevatedCount > 0) parts.push(`${elevatedCount} Elevated`);
+                parts.push(`${optimalCount} Optimal`);
+                parts.push(`${projects.length} Monitored`);
+                healthSub.innerText = parts.join(' • ');
+            }
+
             if (!tbody) return;
-            const projects = data.projects || [];
             tbody.innerHTML = projects.map(p => {
                 let badgeClass = 'rgba(63, 185, 80, 0.15)';
                 let badgeColor = '#3fb950';
@@ -4068,22 +4360,23 @@
                     barColor = '#f1c40f';
                 }
 
-                const widthPct = Math.min(100, Math.max(3, p.used_pct));
-                const monthDisplay = p.month_mb >= 1024 ? `${(p.month_mb/1024).toFixed(2)} GB` : `${p.month_mb} MB`;
+                const widthPct = Math.min(100, Math.max(Number(p.used_pct || 0) > 0 ? 3 : 0, Number(p.used_pct || 0)));
+                const monthDisplay = Number(p.month_mb || 0) >= 1024 ? `${(Number(p.month_mb || 0) / 1024).toFixed(2)} GB` : `${Number(p.month_mb || 0)} MB`;
+                const safeId = encodeURIComponent(p.id || '');
 
                 return `
                     <tr style="border-bottom: 1px solid #21262d; transition: background 0.15s ease;" onmouseover="this.style.background='rgba(255,255,255,0.02)'" onmouseout="this.style.background='transparent'">
                         <td style="padding: 10px 12px;">
                             <div style="display: flex; align-items: center; gap: 8px;">
-                                <span style="font-size: 16px;">${p.icon}</span>
+                                <span style="font-size: 16px;">${escapeRow3Html(p.icon || '🔥')}</span>
                                 <div>
-                                    <div style="font-weight: 800; color: #ffffff;">${p.name}</div>
-                                    <div style="font-size: 9.5px; color: #6e7681; font-family: monospace;">${p.id}</div>
+                                    <div style="font-weight: 800; color: #ffffff;">${escapeRow3Html(p.name || p.id || '')}</div>
+                                    <div style="font-size: 9.5px; color: #6e7681; font-family: monospace;">${escapeRow3Html(p.id || '')}</div>
                                 </div>
                             </div>
                         </td>
-                        <td style="padding: 10px 8px; text-align: right; font-weight: 700; color: ${p.today_mb > 500 ? '#f1c40f' : '#ffffff'};">
-                            ${p.today_mb} MB
+                        <td style="padding: 10px 8px; text-align: right; font-weight: 700; color: ${Number(p.today_mb || 0) > 500 ? '#f1c40f' : '#ffffff'};">
+                            ${Number(p.today_mb || 0)} MB
                         </td>
                         <td style="padding: 10px 8px; text-align: right; font-weight: 800; color: #00d2ff;">
                             ${monthDisplay}
@@ -4093,23 +4386,356 @@
                                 <div style="flex: 1; height: 6px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden;">
                                     <div style="width: ${widthPct}%; height: 100%; background: ${barColor}; border-radius: 3px;"></div>
                                 </div>
-                                <span style="font-size: 10px; font-weight: 800; color: #c9d1d9; min-width: 48px; text-align: right;">${p.used_pct}%</span>
+                                <span style="font-size: 10px; font-weight: 800; color: #c9d1d9; min-width: 48px; text-align: right;">${Number(p.used_pct || 0)}%</span>
                             </div>
-                            <div style="font-size: 8.5px; color: #6e7681; margin-top: 2px; text-align: right;">Limit: ${p.quota_gb} GB</div>
+                            <div style="font-size: 8.5px; color: #6e7681; margin-top: 2px; text-align: right;">Limit: ${Number(p.quota_gb || 10)} GB</div>
                         </td>
                         <td style="padding: 10px 8px; text-align: center;">
                             <span style="background: ${badgeClass}; color: ${badgeColor}; border: 1px solid ${badgeColor}40; padding: 2px 7px; border-radius: 4px; font-weight: 800; font-size: 9.5px; white-space: nowrap;">
-                                ${p.status_badge}
+                                ${escapeRow3Html(p.status_badge || p.status || 'OPTIMAL')}
                             </span>
                         </td>
                         <td style="padding: 10px 12px; text-align: right;">
-                            <a href="https://console.firebase.google.com/project/${p.id}/usage" target="_blank" style="background: rgba(255, 123, 0, 0.14); color: #ff9f43; border: 1px solid rgba(255, 123, 0, 0.35); padding: 4px 8px; border-radius: 5px; font-size: 10px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; transition: all 0.2s ease;">
+                            <a href="https://console.firebase.google.com/project/${safeId}/usage" target="_blank" rel="noopener" style="background: rgba(255, 123, 0, 0.14); color: #ff9f43; border: 1px solid rgba(255, 123, 0, 0.35); padding: 4px 8px; border-radius: 5px; font-size: 10px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; transition: all 0.2s ease;">
                                 Console <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 8px;"></i>
                             </a>
                         </td>
                     </tr>
                 `;
             }).join('');
+        }
+
+        function computePstMidnightCountdown() {
+            try {
+                const now = new Date();
+                const parts = new Intl.DateTimeFormat('en-US', {
+                    timeZone: 'America/Los_Angeles',
+                    hour12: false,
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                }).formatToParts(now);
+                const map = {};
+                parts.forEach(pt => { map[pt.type] = parseInt(pt.value, 10); });
+                const h = (map.hour === 24 ? 0 : (map.hour || 0));
+                const m = map.minute || 0;
+                const s = map.second || 0;
+                const elapsed = h * 3600 + m * 60 + s;
+                const remain = Math.max(0, 86400 - elapsed);
+                const rh = Math.floor(remain / 3600);
+                const rm = Math.floor((remain % 3600) / 60);
+                return `${rh}h ${String(rm).padStart(2, '0')}m`;
+            } catch (e) {
+                return '--';
+            }
+        }
+
+        function normalizeAiModelEntry(entry, keyHint) {
+            const m = entry && typeof entry === 'object' ? entry : {};
+            const id = String(m.id || m.model_id || m.key || keyHint || m.model || m.name || '').trim();
+            const rawName = String(m.label || m.short_name || m.display_name || m.name || m.model || keyHint || 'Unknown').trim();
+            const lower = `${id} ${rawName} ${m.provider || ''}`.toLowerCase();
+            const isLocal = Boolean(m.is_local) || lower.includes('qwen') || lower.includes('ollama') || lower.includes('local');
+            const provider = m.provider || (isLocal ? 'Local Ollama' : 'Google Gemini');
+            const todayOk = Number(m.today_ok ?? m.ok_today ?? m.today_calls ?? m.calls_today ?? m.used ?? m.count ?? 0) || 0;
+            const limitRaw = m.daily_limit ?? m.limit ?? m.rpd_limit ?? m.max_calls ?? (isLocal ? 0 : null);
+            const dailyLimit = (limitRaw === null || limitRaw === undefined || limitRaw === '' || limitRaw === 'unlimited' || limitRaw === '∞') ? null : Number(limitRaw);
+            const hits429 = Number(m.hits_429 ?? m.rate_limits_429 ?? m.errors_429 ?? m.count_429 ?? 0) || 0;
+            const first429Pst = m.first_429_pst || m.first_429_at_pst || m.first_429_at || m.first_429 || '—';
+            const isActive = Boolean(m.active || m.is_active);
+            let status = String(m.status || '').toUpperCase().trim();
+            if (!status) {
+                if (hits429 > 0 && dailyLimit && todayOk >= dailyLimit) status = '429';
+                else if (m.cooldown || m.rate_limited) status = '429';
+                else if (isActive) status = 'ONLINE';
+                else status = 'STANDBY';
+            }
+            const icon = m.icon || (isLocal ? '🖥️' : (lower.includes('lite') ? '⚡' : '✨'));
+            return {
+                id,
+                name: rawName,
+                shortName: String(m.short_name || m.label || rawName)
+                    .replace(/^models\//i, '')
+                    .replace(/^gemini-/i, '')
+                    .replace(/-preview$/i, ''),
+                provider,
+                isLocal,
+                todayOk,
+                dailyLimit,
+                hits429,
+                first429Pst,
+                isActive,
+                status,
+                icon
+            };
+        }
+
+        function normalizeAiVisionData(raw) {
+            if (!raw || typeof raw !== 'object') return null;
+            let modelsList = [];
+            if (Array.isArray(raw.models)) {
+                modelsList = raw.models.map((item, idx) => normalizeAiModelEntry(item, item.id || item.name || `m${idx}`));
+            } else if (raw.models && typeof raw.models === 'object') {
+                modelsList = Object.entries(raw.models).map(([k, v]) => normalizeAiModelEntry(v, k));
+            }
+            const total429 = Number(raw.total_429_hits ?? raw.hits_429_today ?? modelsList.reduce((acc, m) => acc + m.hits429, 0)) || 0;
+            const cloudCalls = Number(raw.today_cloud_calls ?? modelsList.filter(m => !m.isLocal).reduce((acc, m) => acc + m.todayOk, 0)) || 0;
+            const totalCalls = Number(raw.today_total_calls ?? raw.total_calls_today ?? raw.calls_today ?? modelsList.reduce((acc, m) => acc + m.todayOk, 0)) || 0;
+            const activeObj = modelsList.find(m => m.isActive || m.status === 'ONLINE' || m.status === 'ACTIVE');
+            const activeRaw = raw.active_model_short || raw.active_model_label || raw.active_model || raw.active_engine || (activeObj ? activeObj.shortName : 'Standby');
+            const activeModelShort = String(activeRaw)
+                .replace(/^models\//i, '')
+                .replace(/^gemini-/i, '')
+                .replace(/-preview$/i, '');
+            const activeProvider = raw.active_provider || (activeObj ? activeObj.provider : (activeModelShort.toLowerCase().includes('qwen') ? 'Local Ollama' : 'Google Gemini'));
+            const resetCountdown = raw.reset_countdown || raw.resets_in || computePstMidnightCountdown();
+            const updatedAtDisplay = raw.updated_at_display || raw.updated_at || raw.last_updated || 'Live bot_status sync';
+            const has429 = total429 > 0 || modelsList.some(m => m.status.includes('429') || m.status.includes('RATE'));
+            const allExhausted = modelsList.length > 0 && modelsList.filter(m => !m.isLocal && m.dailyLimit).every(m => m.status.includes('429') || (m.dailyLimit && m.todayOk >= m.dailyLimit));
+            return {
+                activeModelShort,
+                activeProvider,
+                totalCalls,
+                cloudCalls,
+                total429,
+                resetCountdown,
+                updatedAtDisplay,
+                has429,
+                allExhausted,
+                models: modelsList,
+                discordChannel: raw.discord_channel || '#🤖・ai-model-status',
+                dmSpamMode: raw.dm_spam_mode || 'Zero DM Spam Mode'
+            };
+        }
+
+        function pickAiDeckSlots(models) {
+            const findSlot = (pred, excludeIds) => models.find(m => !excludeIds.has(m.id) && pred(m));
+            const used = new Set();
+            const s1 = findSlot(m => m.isLocal || `${m.id} ${m.name}`.toLowerCase().includes('qwen'), used);
+            if (s1) used.add(s1.id);
+            const s2 = findSlot(m => `${m.id} ${m.name}`.toLowerCase().includes('3.1') && `${m.id} ${m.name}`.toLowerCase().includes('lite'), used);
+            if (s2) used.add(s2.id);
+            const s3 = findSlot(m => `${m.id} ${m.name}`.toLowerCase().includes('3.5') && `${m.id} ${m.name}`.toLowerCase().includes('lite'), used);
+            if (s3) used.add(s3.id);
+            const s4 = findSlot(m => (`${m.id} ${m.name}`.toLowerCase().includes('3.5') || `${m.id} ${m.name}`.toLowerCase().includes('3.6')) && !`${m.id} ${m.name}`.toLowerCase().includes('lite'), used);
+            if (s4) used.add(s4.id);
+
+            const extras = models.filter(m => !used.has(m.id));
+            const fallbackNames = ['🖥️ Local Qwen', '⚡ 3.1 Flash-Lite', '⚡ 3.5 Flash-Lite', '✨ 3.5 / 3.6 Flash'];
+            const resolved = [s1, s2, s3, s4].map((slot, idx) => {
+                if (slot) return slot;
+                if (extras.length > 0) return extras.shift();
+                return { name: fallbackNames[idx], shortName: fallbackNames[idx], placeholder: true, todayOk: 0, dailyLimit: idx === 0 ? 0 : null, hits429: 0, status: 'STANDBY', isLocal: idx === 0 };
+            });
+            return resolved;
+        }
+
+        function aiStatusPalette(statusStr) {
+            const st = String(statusStr || 'STANDBY').toUpperCase();
+            if (st.includes('429') || st.includes('LIMIT') || st.includes('EXHAUST') || st.includes('ERR') || st.includes('DOWN')) {
+                return { label: st.includes('429') ? '429' : st, color: '#ff7b72', bar: '#f85149', bg: 'rgba(248, 81, 73, 0.16)', border: 'rgba(248, 81, 73, 0.4)' };
+            }
+            if (st.includes('ONLINE') || st.includes('ACTIVE') || st.includes('OK') || st.includes('READY')) {
+                return { label: 'ONLINE', color: '#3fb950', bar: '#3fb950', bg: 'rgba(63, 185, 80, 0.15)', border: 'rgba(63, 185, 80, 0.35)' };
+            }
+            if (st.includes('COOL') || st.includes('WARN') || st.includes('ELEV')) {
+                return { label: st, color: '#f1c40f', bar: '#f1c40f', bg: 'rgba(241, 196, 15, 0.15)', border: 'rgba(241, 196, 15, 0.35)' };
+            }
+            return { label: 'STANDBY', color: '#8b949e', bar: '#a371f7', bg: 'rgba(139, 148, 158, 0.14)', border: 'rgba(139, 148, 158, 0.3)' };
+        }
+
+        function renderAiQuotaDeck(rawData) {
+            cachedAiVisionData = rawData || null;
+            const norm = normalizeAiVisionData(rawData);
+            const activeEl = document.getElementById('ai-deck-active-model');
+            const callsEl = document.getElementById('ai-deck-today-calls');
+            const resetEl = document.getElementById('ai-deck-reset');
+            const healthEl = document.getElementById('ai-deck-health-badge');
+            const dot = document.getElementById('ai-row3-dot');
+
+            if (!norm) {
+                if (activeEl) activeEl.innerText = 'Awaiting sync...';
+                if (callsEl) callsEl.innerText = '--';
+                if (resetEl) resetEl.innerText = `Reset: ${computePstMidnightCountdown()}`;
+                if (healthEl) {
+                    healthEl.innerText = '⏳ AWAITING SYNC';
+                    healthEl.style.color = '#8b949e';
+                    healthEl.style.background = 'rgba(139, 148, 158, 0.15)';
+                    healthEl.style.borderColor = 'rgba(139, 148, 158, 0.3)';
+                }
+                if (dot) { dot.style.background = '#8b949e'; dot.style.boxShadow = '0 0 5px rgba(139, 148, 158, 0.45)'; }
+                return;
+            }
+
+            if (activeEl) activeEl.innerText = norm.activeModelShort;
+            if (callsEl) callsEl.innerText = norm.totalCalls.toLocaleString();
+            if (resetEl) resetEl.innerText = `Reset: ${norm.resetCountdown}`;
+
+            if (healthEl) {
+                if (norm.allExhausted) {
+                    healthEl.innerText = '🚨 CLOUD 429';
+                    healthEl.style.color = '#ff7b72';
+                    healthEl.style.background = 'rgba(248, 81, 73, 0.16)';
+                    healthEl.style.borderColor = 'rgba(248, 81, 73, 0.4)';
+                    if (dot) { dot.style.background = '#f85149'; dot.style.boxShadow = '0 0 5px #f85149'; }
+                } else if (norm.has429) {
+                    healthEl.innerText = `🟡 ${norm.total429} 429 HIT${norm.total429 > 1 ? 'S' : ''}`;
+                    healthEl.style.color = '#f1c40f';
+                    healthEl.style.background = 'rgba(241, 196, 15, 0.15)';
+                    healthEl.style.borderColor = 'rgba(241, 196, 15, 0.35)';
+                    if (dot) { dot.style.background = '#f1c40f'; dot.style.boxShadow = '0 0 5px #f1c40f'; }
+                } else {
+                    healthEl.innerText = '🟢 OPTIMAL';
+                    healthEl.style.color = '#3fb950';
+                    healthEl.style.background = 'rgba(63, 185, 80, 0.15)';
+                    healthEl.style.borderColor = 'rgba(63, 185, 80, 0.35)';
+                    if (dot) { dot.style.background = '#3fb950'; dot.style.boxShadow = '0 0 5px #3fb950'; }
+                }
+            }
+
+            const slots = pickAiDeckSlots(norm.models);
+            slots.forEach((m, idx) => {
+                const n = idx + 1;
+                const nameNode = document.getElementById(`ai-m${n}-name`);
+                const callsNode = document.getElementById(`ai-m${n}-calls`);
+                const barNode = document.getElementById(`ai-m${n}-bar`);
+                const statusNode = document.getElementById(`ai-m${n}-status`);
+                const subNode = document.getElementById(`ai-m${n}-sub`);
+                const pal = aiStatusPalette(m.status);
+
+                if (nameNode) nameNode.innerText = m.placeholder ? m.name : `${m.icon} ${m.shortName}`;
+                if (callsNode) {
+                    if (m.placeholder) {
+                        callsNode.innerText = m.isLocal ? '-- / ∞' : '-- / --';
+                    } else if (m.isLocal || !m.dailyLimit) {
+                        callsNode.innerText = `${m.todayOk.toLocaleString()} / ∞`;
+                    } else {
+                        callsNode.innerText = `${m.todayOk.toLocaleString()} / ${m.dailyLimit.toLocaleString()}`;
+                    }
+                }
+                if (barNode) {
+                    let pct = 0;
+                    if (!m.placeholder) {
+                        if (m.dailyLimit && m.dailyLimit > 0) pct = Math.min(100, (m.todayOk / m.dailyLimit) * 100);
+                        else if (m.todayOk > 0) pct = 100;
+                    }
+                    barNode.style.width = `${pct > 0 ? Math.max(4, pct) : 0}%`;
+                    barNode.style.background = pal.label === '429' ? '#f85149' : (pct >= 80 && m.dailyLimit ? '#f1c40f' : (pal.label === 'ONLINE' ? '#3fb950' : pal.bar));
+                }
+                if (statusNode) {
+                    statusNode.innerText = pal.label;
+                    statusNode.style.color = pal.color;
+                }
+                if (subNode) {
+                    if (m.isLocal && !m.hits429) subNode.innerText = 'Local GPU';
+                    else if (m.hits429 > 0) subNode.innerText = `${m.hits429} 429${m.hits429 > 1 ? 's' : ''}`;
+                    else subNode.innerText = '0 429s';
+                }
+            });
+        }
+
+        function renderAiQuotaModal(rawData) {
+            const norm = normalizeAiVisionData(rawData);
+            const activeEngine = document.getElementById('modal-ai-active-engine');
+            const activeProvider = document.getElementById('modal-ai-active-provider');
+            const todayCalls = document.getElementById('modal-ai-today-calls');
+            const todaySub = document.getElementById('modal-ai-today-sub');
+            const healthBadge = document.getElementById('modal-ai-health-badge');
+            const healthSub = document.getElementById('modal-ai-health-sub');
+            const resetEl = document.getElementById('modal-ai-reset-countdown');
+            const updatedAt = document.getElementById('modal-ai-updated-at');
+            const tbody = document.getElementById('ai-quota-table-body');
+
+            if (!norm) {
+                if (activeEngine) activeEngine.innerText = 'Awaiting sync...';
+                if (activeProvider) activeProvider.innerText = 'Waiting for bot_status.ai_vision_status';
+                if (todayCalls) todayCalls.innerText = '--';
+                if (todaySub) todaySub.innerText = 'Daily calls across cloud models';
+                if (healthBadge) { healthBadge.innerText = '⏳ Awaiting Sync'; healthBadge.style.color = '#8b949e'; }
+                if (healthSub) healthSub.innerText = '0 429 hits • 0 monitored';
+                if (resetEl) resetEl.innerText = computePstMidnightCountdown();
+                if (updatedAt) updatedAt.innerText = 'Telemetry Synced: Awaiting bot_status.ai_vision_status...';
+                if (tbody) {
+                    tbody.innerHTML = '<tr><td colspan="6" style="padding: 20px; text-align: center; color: #8b949e; font-weight: 600;">Awaiting live telemetry from <code>bot_status.ai_vision_status</code>...</td></tr>';
+                }
+                return;
+            }
+
+            if (activeEngine) activeEngine.innerText = norm.activeModelShort;
+            if (activeProvider) activeProvider.innerText = norm.activeProvider;
+            if (todayCalls) todayCalls.innerText = norm.cloudCalls.toLocaleString();
+            if (todaySub) todaySub.innerText = `${norm.totalCalls.toLocaleString()} total calls (incl. local)`;
+            if (resetEl) resetEl.innerText = norm.resetCountdown;
+            if (updatedAt) updatedAt.innerText = `Telemetry Synced: ${norm.updatedAtDisplay}`;
+
+            if (healthBadge) {
+                if (norm.allExhausted) {
+                    healthBadge.innerText = '🚨 Cloud Quota Hit';
+                    healthBadge.style.color = '#ff7b72';
+                } else if (norm.has429) {
+                    healthBadge.innerText = `🟡 ${norm.total429} 429 Hit${norm.total429 > 1 ? 's' : ''}`;
+                    healthBadge.style.color = '#f1c40f';
+                } else {
+                    healthBadge.innerText = '🟢 100% Healthy';
+                    healthBadge.style.color = '#3fb950';
+                }
+            }
+            if (healthSub) {
+                healthSub.innerText = `${norm.total429} 429 hit${norm.total429 === 1 ? '' : 's'} • ${norm.models.length} model${norm.models.length === 1 ? '' : 's'} monitored`;
+            }
+
+            if (!tbody) return;
+            if (norm.models.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="padding: 20px; text-align: center; color: #8b949e;">No models reported yet in <code>ai_vision_status</code>.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = norm.models.map(m => {
+                const pal = aiStatusPalette(m.status);
+                const limitLabel = (m.isLocal || !m.dailyLimit) ? '∞' : m.dailyLimit.toLocaleString();
+                const pct = (m.dailyLimit && m.dailyLimit > 0) ? Math.min(100, (m.todayOk / m.dailyLimit) * 100) : (m.todayOk > 0 ? 100 : 0);
+                const barWidth = pct > 0 ? Math.max(3, pct) : 0;
+                const barColor = pal.label === '429' ? '#f85149' : (m.dailyLimit && pct >= 80 ? '#f1c40f' : (pal.label === 'ONLINE' ? '#3fb950' : pal.bar));
+
+                return `
+                    <tr style="border-bottom: 1px solid #21262d; transition: background 0.15s ease;" onmouseover="this.style.background='rgba(255,255,255,0.02)'" onmouseout="this.style.background='transparent'">
+                        <td style="padding: 10px 12px;">
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <span style="font-size: 15px;">${escapeRow3Html(m.icon)}</span>
+                                <div>
+                                    <div style="font-weight: 800; color: #ffffff;">${escapeRow3Html(m.name)}</div>
+                                    <div style="font-size: 9.5px; color: #6e7681; font-family: monospace;">${escapeRow3Html(m.id || m.shortName)}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="padding: 10px 8px; color: #c9d1d9; font-weight: 600;">${escapeRow3Html(m.provider)}</td>
+                        <td style="padding: 10px 14px; text-align: center;">
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <div style="flex: 1; height: 6px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden;">
+                                    <div style="width: ${barWidth}%; height: 100%; background: ${barColor}; border-radius: 3px;"></div>
+                                </div>
+                                <span style="font-size: 10px; font-weight: 800; color: #c9d1d9; min-width: 72px; text-align: right;">${m.todayOk.toLocaleString()} / ${limitLabel}</span>
+                            </div>
+                        </td>
+                        <td style="padding: 10px 8px; text-align: center; font-weight: 800; color: ${m.hits429 > 0 ? '#ff7b72' : '#8b949e'};">${m.hits429.toLocaleString()}</td>
+                        <td style="padding: 10px 8px; text-align: center; font-family: monospace; font-size: 10px; color: ${m.first429Pst && m.first429Pst !== '—' ? '#f1c40f' : '#6e7681'};">${escapeRow3Html(m.first429Pst || '—')}</td>
+                        <td style="padding: 10px 12px; text-align: center;">
+                            <span style="background: ${pal.bg}; color: ${pal.color}; border: 1px solid ${pal.border}; padding: 2px 8px; border-radius: 4px; font-weight: 800; font-size: 9.5px; white-space: nowrap;">${escapeRow3Html(pal.label)}</span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function openAiQuotaModal() {
+            renderAiQuotaModal(cachedAiVisionData);
+            const modal = document.getElementById('aiQuotaModal');
+            if (modal) modal.style.display = 'block';
+        }
+
+        function closeAiQuotaModal() {
+            const modal = document.getElementById('aiQuotaModal');
+            if (modal) modal.style.display = 'none';
         }
 
         function openFirebaseModal() {
@@ -4189,6 +4815,10 @@
         window.switchRow3Tab = switchRow3Tab;
         window.openFirebaseModal = openFirebaseModal;
         window.closeFirebaseModal = closeFirebaseModal;
+        window.openAiQuotaModal = openAiQuotaModal;
+        window.closeAiQuotaModal = closeAiQuotaModal;
+        window.renderAiQuotaDeck = renderAiQuotaDeck;
+        window.renderAiQuotaModal = renderAiQuotaModal;
         window.triggerFirebaseSync = triggerFirebaseSync;
         window.sendFirebaseDmReport = sendFirebaseDmReport;
         window.loadFirebaseBandwidthData = loadFirebaseBandwidthData;
@@ -5129,7 +5759,7 @@
             }
         }
 
-        const CURRENT_APP_VERSION = 'v10.3.3';
+        const CURRENT_APP_VERSION = 'v10.3.4';
         window.CURRENT_APP_VERSION = CURRENT_APP_VERSION;
         let isDeployingLive = false;
         let pendingRemoteVersion = null;
@@ -9602,6 +10232,8 @@
                     activeModal = 'tasksBreakdownModal';
                 } else if (hash === '#firebase' || hash === '#firebasemodal' || urlParams.get('modal') === 'firebase') {
                     activeModal = 'firebaseModal';
+                } else if (hash === '#aiquota' || hash === '#aiquotamodal' || urlParams.get('modal') === 'aiquota') {
+                    activeModal = 'aiQuotaModal';
                 } else if (hash === '#followerlog' || hash === '#activitylog' || urlParams.get('modal') === 'followerlog') {
                     activeModal = 'followerActivityLogModal';
                 }
@@ -9626,6 +10258,8 @@
                         openTasksBreakdownModal();
                     } else if (activeModal === 'firebaseModal' && typeof openFirebaseModal === 'function') {
                         openFirebaseModal();
+                    } else if (activeModal === 'aiQuotaModal' && typeof openAiQuotaModal === 'function') {
+                        openAiQuotaModal();
                     } else if (activeModal === 'followerActivityLogModal' && typeof openFollowerActivityLogModal === 'function') {
                         openFollowerActivityLogModal();
                     }
@@ -9645,6 +10279,7 @@
             const thM = document.getElementById('theaterModal');
             const tbM = document.getElementById('tasksBreakdownModal');
             const fbM = document.getElementById('firebaseModal');
+            const aiM = document.getElementById('aiQuotaModal');
             const flM = document.getElementById('followerActivityLogModal');
             const tmdM = document.getElementById('ticketMessageDetailModal');
             if (e.target === gkM) closeGatekeeperModal();
@@ -9656,6 +10291,7 @@
             if (e.target === thM) closeTheater();
             if (e.target === tbM) closeTasksBreakdownModal();
             if (e.target === fbM) closeFirebaseModal();
+            if (e.target === aiM) closeAiQuotaModal();
             if (e.target === flM) closeFollowerActivityLogModal();
             if (e.target === tmdM) closeTicketMessageDetailModal();
 
@@ -9680,6 +10316,7 @@
                 closeTheater();
                 closeTasksBreakdownModal();
                 closeFirebaseModal();
+                closeAiQuotaModal();
                 closeFollowerActivityLogModal();
                 closeGrandOptionsMenu();
             }
