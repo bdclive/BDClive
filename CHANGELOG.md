@@ -1,3 +1,9 @@
+## [10.3.6] - 2026-12-24
+- Updated GateKeeper default pool cap to 3,060 daily calls.
+- Added per-key status chips inside AI Quota inspector modal.
+- Showed active key marker and live 429 pool status.
+- Upgraded web dashboard suite cleanly to version 10.3.6.
+
 ## [10.3.5] - 2026-12-23
 - Redesigned AI Quota tab with four project micro-cards.
 - Rebuilt AI Quota modal comparing projects side by side.

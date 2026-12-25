@@ -3,15 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BDC LIVE v10.3.5</title>
+    <title>BDC LIVE v10.3.6</title>
     <meta name="description" content="Centralized real-time telemetry, operational statistics, and live streaming dashboard for Brian Diva Cox.">
     <!-- Open Graph & Social Preview Meta Tags -->
     <meta property="og:type" content="website">
-    <meta property="og:title" content="BDC LIVE v10.3.5">
+    <meta property="og:title" content="BDC LIVE v10.3.6">
     <meta property="og:description" content="Real-time statistics, streaming telemetry, theater sync, and central command control plane.">
     <meta property="og:image" content="./bdclive_banner.jpg">
     <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:title" content="BDC LIVE v10.3.5">
+    <meta property="twitter:title" content="BDC LIVE v10.3.6">
     <meta property="twitter:description" content="Real-time statistics, streaming telemetry, theater sync, and multi-platform command center.">
     <meta property="twitter:image" content="./bdclive_banner.jpg">
     <!-- PWA Manifest & Mobile Web App Meta Tags -->
@@ -4445,9 +4445,9 @@
             gatekeeper_pro: {
                 project_id: 'gatekeeper_pro',
                 display_name: 'GateKeeper Pro',
-                subtitle: 'Vision & Verification',
-                key_suffix: '...eywg',
-                daily_cap: 1020
+                subtitle: '3-Key Pool • Vision & Verification',
+                key_suffix: '3-Key Pool',
+                daily_cap: 3060
             },
             bothub_fleet: {
                 project_id: 'bothub_fleet',
@@ -4664,6 +4664,21 @@
                 }
             }
 
+            const keyPoolRaw = Array.isArray(p.key_pool) ? p.key_pool : [];
+            const keyPool = keyPoolRaw
+                .filter(k => k && typeof k === 'object')
+                .map(k => ({
+                    slot: Number(k.slot || 0) || 0,
+                    key_suffix: String(k.key_suffix || '').trim(),
+                    ok: isStale ? 0 : Math.max(0, Number(k.ok || 0) || 0),
+                    daily_cap: Math.max(1, Number(k.daily_cap || 1020) || 1020),
+                    err429: isStale ? 0 : Math.max(0, Number(k.err429 || 0) || 0),
+                    first429At: isStale ? '' : String(k.first429At || '').trim(),
+                    status: isStale ? 'READY' : String(k.status || 'READY').toUpperCase().trim(),
+                    active: Boolean(k.active)
+                }))
+                .filter(k => k.key_suffix);
+
             const pct = Math.min(100, (totalOk / dailyCap) * 100);
             return {
                 project_id: projectId,
@@ -4671,6 +4686,7 @@
                 subtitle: String(p.subtitle || def.subtitle || ''),
                 key_suffix: String(p.key_suffix || def.key_suffix || ''),
                 daily_cap: dailyCap,
+                key_pool: keyPool,
                 date_pst: isStale ? todayPst : (rawDatePst || todayPst),
                 stale_reset: isStale,
                 has_data: Boolean(hasData),
@@ -4880,14 +4896,29 @@
                     ? '#f85149'
                     : (p.pct >= 85 ? '#f1c40f' : (p.total_ok > 0 ? '#3fb950' : '#6e7681'));
                 const breakdownHtml = formatModelsBreakdownHtml(p);
+                const keyPoolLabel = (Array.isArray(p.key_pool) && p.key_pool.length > 1)
+                    ? `${p.key_pool.length}-Key Pool`
+                    : p.key_suffix;
+                const keyPoolChipsHtml = (Array.isArray(p.key_pool) && p.key_pool.length > 0)
+                    ? `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;">${p.key_pool.map(k => {
+                        const isLim = k.status.includes('429') || k.status.includes('LIMIT');
+                        const bg = isLim ? 'rgba(248,81,73,0.14)' : (k.active ? 'rgba(63,185,80,0.16)' : 'rgba(255,255,255,0.05)');
+                        const bd = isLim ? 'rgba(248,81,73,0.4)' : (k.active ? 'rgba(63,185,80,0.42)' : 'rgba(255,255,255,0.12)');
+                        const col = isLim ? '#ff7b72' : (k.active ? '#3fb950' : '#c9d1d9');
+                        const tag = isLim ? '429' : `${k.ok.toLocaleString()}/${k.daily_cap.toLocaleString()}`;
+                        const star = k.active ? '★' : '';
+                        return `<span title="Slot ${k.slot} (${escapeRow3Html(k.key_suffix)}) • ${escapeRow3Html(k.status)}${k.err429 > 0 ? ' • ' + k.err429 + ' 429s' : ''}" style="font-size:9.5px;font-family:monospace;padding:1px 6px;border-radius:999px;background:${bg};border:1px solid ${bd};color:${col};white-space:nowrap;">${star}${escapeRow3Html(k.key_suffix)} ${escapeRow3Html(tag)}</span>`;
+                    }).join('')}</div>`
+                    : '';
 
                 return `
                     <tr style="border-bottom: 1px solid #21262d; transition: background 0.15s ease;" onmouseover="this.style.background='rgba(255,255,255,0.02)'" onmouseout="this.style.background='transparent'">
                         <td style="padding: 13px 14px;">
                             <div style="display: flex; align-items: baseline; gap: 5px; flex-wrap: wrap;">
                                 <span style="font-weight: 700; color: #f0f6fc;">${escapeRow3Html(p.display_name)}</span>
-                                <span style="font-size: 10px; color: #8b949e; font-family: monospace;">(${escapeRow3Html(p.key_suffix)})</span>
+                                <span style="font-size: 10px; color: #8b949e; font-family: monospace;">(${escapeRow3Html(keyPoolLabel)})</span>
                             </div>
+                            ${keyPoolChipsHtml}
                         </td>
                         <td style="padding: 13px 12px;">
                             <div style="font-size: 11px; color: #8b949e; margin-bottom: 5px; white-space: nowrap;">
@@ -5943,7 +5974,7 @@
             }
         }
 
-        const CURRENT_APP_VERSION = 'v10.3.5';
+        const CURRENT_APP_VERSION = 'v10.3.6';
         window.CURRENT_APP_VERSION = CURRENT_APP_VERSION;
         let isDeployingLive = false;
         let pendingRemoteVersion = null;
