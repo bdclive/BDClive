@@ -552,6 +552,25 @@
             color: var(--text-dim);
             margin-top: auto;
         }
+        /* Responsive Mobile & Tablet Layout */
+        @media (max-width: 900px) {
+            header {
+                padding: 12px 14px;
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+            .header-left, .header-actions, .brand-title {
+                flex-wrap: wrap;
+                gap: 8px;
+                min-width: 0;
+                max-width: 100%;
+            }
+            .brand-title { font-size: 16px; }
+            .btn-nav, .btn-primary { padding: 7px 11px; font-size: 12px; }
+            .search-box { min-width: 0; max-width: 100%; width: 100%; }
+            .cards-deck-view { grid-template-columns: 1fr; }
+            footer { padding: 12px 14px; flex-wrap: wrap; gap: 6px; }
+        }
     </style>
 </head>
 <body>
@@ -1080,11 +1099,24 @@
             }
         }
 
+        function escHtml(val) {
+            return String(val ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
         function showToast(msg) {
             const box = document.getElementById('toast-box');
             const t = document.createElement('div');
             t.className = 'toast-msg';
-            t.innerHTML = `<i class="fa-solid fa-circle-check" style="color: var(--accent-cyan); font-size: 15px;"></i> ${msg}`;
+            const icon = document.createElement('i');
+            icon.className = 'fa-solid fa-circle-check';
+            icon.style.cssText = 'color: var(--accent-cyan); font-size: 15px;';
+            t.appendChild(icon);
+            t.appendChild(document.createTextNode(' ' + String(msg ?? '')));
             box.appendChild(t);
             setTimeout(() => { t.remove(); }, 3000);
         }
@@ -1307,7 +1339,12 @@
 
                 const senderName = (t.submittedBy && t.submittedBy.name) ? t.submittedBy.name : (t.author || 'Alliance Member');
                 const rawGid = (t.submittedBy && t.submittedBy.gameId) || '';
-                const senderGidHtml = rawGid ? `<span onclick="copyGameId('${rawGid}')" style="cursor: pointer; color: var(--accent-cyan); font-weight: 700;" title="Click to copy ID">${rawGid} <i class="fa-regular fa-copy" style="font-size: 11px;"></i></span>` : '';
+                const safeId = escHtml(t.id);
+                const safeTitle = escHtml(t.title || 'Untitled Ticket');
+                const safeRawTitle = escHtml(t.title || '');
+                const safeSenderName = escHtml(senderName);
+                const safeGid = escHtml(rawGid);
+                const senderGidHtml = rawGid ? `<span class="js-copy-gid" data-gid="${safeGid}" style="cursor: pointer; color: var(--accent-cyan); font-weight: 700;" title="Click to copy ID">${safeGid} <i class="fa-regular fa-copy" style="font-size: 11px;"></i></span>` : '';
                 const categoryStr = t.category || (t.type === 'feature' ? 'Feature Request' : (t.type === 'bug' ? 'Bug Report' : 'General Support'));
                 const createdTime = t.createdAt || t.timestamp;
                 let dateStr = 'Recent';
@@ -1316,7 +1353,7 @@
                     dateStr = d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
                 }
 
-                const noteBtnHtml = `<button onclick="openTicketMessageDetailModal('${t.id}')" style="background: rgba(0, 210, 255, 0.12); color: var(--accent-cyan, #00d2ff); border: 1px solid rgba(0, 210, 255, 0.35); padding: 5px 12px; border-radius: 6px; font-size: 12px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s ease;" title="Click to view full message and notes">
+                const noteBtnHtml = `<button class="js-open-ticket-detail" data-ticket-id="${safeId}" style="background: rgba(0, 210, 255, 0.12); color: var(--accent-cyan, #00d2ff); border: 1px solid rgba(0, 210, 255, 0.35); padding: 5px 12px; border-radius: 6px; font-size: 12px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s ease;" title="Click to view full message and notes">
                     <i class="fa-solid fa-file-lines" style="font-size: 11.5px;"></i>
                     <span>Note</span>
                     <i class="fa-solid fa-up-right-from-square" style="font-size: 9.5px; opacity: 0.85;"></i>
@@ -1325,40 +1362,48 @@
                 const isChecked = selectedTicketIds.has(t.id) ? 'checked' : '';
 
                 const catSelectHtml = `<div style="margin-bottom: 5px;">
-                    <select onchange="updateTicketCategory('${t.id}', this.value)" style="background: rgba(188, 149, 255, 0.14); color: #bc95ff; border: 1px solid rgba(188, 149, 255, 0.35); padding: 3px 8px; border-radius: 5px; font-size: 11.5px; font-weight: 700; outline: none; cursor: pointer;">
-                        ${categoryOptions.map(opt => `<option value="${opt.val}" ${(categoryStr.toLowerCase().includes(opt.val.toLowerCase()) || opt.val.toLowerCase().includes(categoryStr.toLowerCase())) ? 'selected' : ''}>${opt.label}</option>`).join('')}
+                    <select class="js-ticket-cat" data-ticket-id="${safeId}" style="background: rgba(188, 149, 255, 0.14); color: #bc95ff; border: 1px solid rgba(188, 149, 255, 0.35); padding: 3px 8px; border-radius: 5px; font-size: 11.5px; font-weight: 700; outline: none; cursor: pointer;">
+                        ${categoryOptions.map(opt => `<option value="${escHtml(opt.val)}" ${(categoryStr.toLowerCase().includes(opt.val.toLowerCase()) || opt.val.toLowerCase().includes(categoryStr.toLowerCase())) ? 'selected' : ''}>${escHtml(opt.label)}</option>`).join('')}
                     </select>
                 </div>`;
 
                 return `<tr style="${bgRow}">
                     <td style="text-align: center;">
-                        <input type="checkbox" value="${t.id}" ${isChecked} onchange="toggleSelectTicket('${t.id}', this.checked)" style="width: 17px; height: 17px; accent-color: var(--primary); cursor: pointer;">
+                        <input type="checkbox" class="js-ticket-check" data-ticket-id="${safeId}" value="${safeId}" ${isChecked} style="width: 17px; height: 17px; accent-color: var(--primary); cursor: pointer;">
                     </td>
                     <td>${statusBadge}${priorityBadge}</td>
                     <td>
                         ${catSelectHtml}
-                        <div style="font-size: 15.5px; font-weight: 800; color: #ff9f43; line-height: 1.35;">${t.title || 'Untitled Ticket'}</div>
+                        <div style="font-size: 15.5px; font-weight: 800; color: #ff9f43; line-height: 1.35;">${safeTitle}</div>
                     </td>
                     <td>
                         <div style="display: flex; align-items: center; gap: 7px;">
                             <i class="fa-solid fa-user" style="color: #ff9f43; font-size: 13px;"></i>
-                            <span style="font-weight: 700; font-size: 14.5px;">${senderName}</span>
+                            <span style="font-weight: 700; font-size: 14.5px;">${safeSenderName}</span>
                         </div>
                         <div style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; margin-top: 3px;">${senderGidHtml}</div>
                     </td>
                     <td style="padding: 12px 10px; vertical-align: middle;">
                         ${noteBtnHtml}
                     </td>
-                    <td style="color: var(--text-muted); font-size: 12.5px; white-space: nowrap;">${dateStr}</td>
+                    <td style="color: var(--text-muted); font-size: 12.5px; white-space: nowrap;">${escHtml(dateStr)}</td>
                     <td style="text-align: right; white-space: nowrap;">
                         <div style="display: inline-flex; gap: 6px;">
-                            ${st !== 'resolved' ? `<button class="btn-act btn-resolve" onclick="openResolveModal('${t.id}', '${(t.title||'').replace(/'/g, "\\'")}')" title="Resolve Ticket">✓ Resolve</button>` : ''}
-                            ${(st === 'pending' || st === 'open' || st === 'new') ? `<button class="btn-act btn-progress" onclick="updateTicketStatus('${t.id}', 'in-progress')" title="Mark In-Progress">⚡ Progress</button>` : ''}
-                            <button class="btn-act btn-del" onclick="deleteTicket('${t.id}')" title="Delete Ticket">✕</button>
+                            ${st !== 'resolved' ? `<button class="btn-act btn-resolve js-resolve-ticket" data-ticket-id="${safeId}" data-ticket-title="${safeRawTitle}" title="Resolve Ticket">✓ Resolve</button>` : ''}
+                            ${(st === 'pending' || st === 'open' || st === 'new') ? `<button class="btn-act btn-progress js-progress-ticket" data-ticket-id="${safeId}" title="Mark In-Progress">⚡ Progress</button>` : ''}
+                            <button class="btn-act btn-del js-delete-ticket" data-ticket-id="${safeId}" title="Delete Ticket">✕</button>
                         </div>
                     </td>
                 </tr>`;
             }).join('');
+
+            tbody.querySelectorAll('.js-copy-gid').forEach(el => el.addEventListener('click', () => copyGameId(el.dataset.gid || '')));
+            tbody.querySelectorAll('.js-open-ticket-detail').forEach(el => el.addEventListener('click', () => openTicketMessageDetailModal(el.dataset.ticketId || '')));
+            tbody.querySelectorAll('.js-ticket-cat').forEach(el => el.addEventListener('change', () => updateTicketCategory(el.dataset.ticketId || '', el.value)));
+            tbody.querySelectorAll('.js-ticket-check').forEach(el => el.addEventListener('change', () => toggleSelectTicket(el.dataset.ticketId || '', el.checked)));
+            tbody.querySelectorAll('.js-resolve-ticket').forEach(el => el.addEventListener('click', () => openResolveModal(el.dataset.ticketId || '', el.dataset.ticketTitle || '')));
+            tbody.querySelectorAll('.js-progress-ticket').forEach(el => el.addEventListener('click', () => updateTicketStatus(el.dataset.ticketId || '', 'in-progress')));
+            tbody.querySelectorAll('.js-delete-ticket').forEach(el => el.addEventListener('click', () => deleteTicket(el.dataset.ticketId || '')));
         }
 
         function renderCards() {
@@ -1380,16 +1425,21 @@
                 let priorityBadge = (t.priority === 'urgent' || t.type === 'bug') ? `<span class="priority-urgent">URGENT</span>` : '';
                 const senderName = (t.submittedBy && t.submittedBy.name) ? t.submittedBy.name : (t.author || 'Alliance Member');
                 const rawGid = (t.submittedBy && t.submittedBy.gameId) || '';
+                const safeId = escHtml(t.id);
+                const safeTitle = escHtml(t.title || 'Untitled Ticket');
+                const safeRawTitle = escHtml(t.title || '');
+                const safeSenderName = escHtml(senderName);
+                const safeGid = escHtml(rawGid);
 
                 return `<div class="ticket-deck-card">
                     <div>
                         <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
                             <div>${statusBadge}${priorityBadge}</div>
-                            <span style="font-size: 12px; font-weight: 700; color: var(--text-dim);">${t.category || 'General'}</span>
+                            <span style="font-size: 12px; font-weight: 700; color: var(--text-dim);">${escHtml(t.category || 'General')}</span>
                         </div>
-                        <h4 style="font-size: 16px; font-weight: 800; color: #ff9f43; margin-bottom: 12px; line-height: 1.35;">${t.title || 'Untitled Ticket'}</h4>
+                        <h4 style="font-size: 16px; font-weight: 800; color: #ff9f43; margin-bottom: 12px; line-height: 1.35;">${safeTitle}</h4>
                         <div style="margin-bottom: 10px;">
-                            <button onclick="openTicketMessageDetailModal('${t.id}')" style="background: rgba(0, 210, 255, 0.12); color: var(--accent-cyan, #00d2ff); border: 1px solid rgba(0, 210, 255, 0.35); padding: 6px 14px; border-radius: 6px; font-size: 12px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.2s ease; width: 100%;" title="Click to view full message and notes">
+                            <button class="js-open-ticket-detail" data-ticket-id="${safeId}" style="background: rgba(0, 210, 255, 0.12); color: var(--accent-cyan, #00d2ff); border: 1px solid rgba(0, 210, 255, 0.35); padding: 6px 14px; border-radius: 6px; font-size: 12px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.2s ease; width: 100%;" title="Click to view full message and notes">
                                 <i class="fa-solid fa-file-lines" style="font-size: 11.5px;"></i>
                                 <span>Note</span>
                                 <i class="fa-solid fa-up-right-from-square" style="font-size: 9.5px; opacity: 0.85;"></i>
@@ -1398,16 +1448,21 @@
                     </div>
                     <div style="border-top: 1px solid var(--border-color); padding-top: 12px; margin-top: 12px; display: flex; justify-content: space-between; align-items: center;">
                         <div style="font-size: 13px; color: var(--text-muted);">
-                            <div style="font-weight: 700; color: #ffffff;">${senderName}</div>
-                            ${rawGid ? `<span onclick="copyGameId('${rawGid}')" style="cursor: pointer; color: var(--accent-cyan); font-family: monospace; font-size: 12px; font-weight: 700;">ID: ${rawGid}</span>` : ''}
+                            <div style="font-weight: 700; color: #ffffff;">${safeSenderName}</div>
+                            ${rawGid ? `<span class="js-copy-gid" data-gid="${safeGid}" style="cursor: pointer; color: var(--accent-cyan); font-family: monospace; font-size: 12px; font-weight: 700;">ID: ${safeGid}</span>` : ''}
                         </div>
                         <div style="display: flex; gap: 6px;">
-                            ${st !== 'resolved' ? `<button class="btn-act btn-resolve" onclick="openResolveModal('${t.id}', '${(t.title||'').replace(/'/g, "\\'")}')">✓ Resolve</button>` : ''}
-                            <button class="btn-act btn-del" onclick="deleteTicket('${t.id}')">✕</button>
+                            ${st !== 'resolved' ? `<button class="btn-act btn-resolve js-resolve-ticket" data-ticket-id="${safeId}" data-ticket-title="${safeRawTitle}">✓ Resolve</button>` : ''}
+                            <button class="btn-act btn-del js-delete-ticket" data-ticket-id="${safeId}">✕</button>
                         </div>
                     </div>
                 </div>`;
             }).join('');
+
+            deck.querySelectorAll('.js-copy-gid').forEach(el => el.addEventListener('click', () => copyGameId(el.dataset.gid || '')));
+            deck.querySelectorAll('.js-open-ticket-detail').forEach(el => el.addEventListener('click', () => openTicketMessageDetailModal(el.dataset.ticketId || '')));
+            deck.querySelectorAll('.js-resolve-ticket').forEach(el => el.addEventListener('click', () => openResolveModal(el.dataset.ticketId || '', el.dataset.ticketTitle || '')));
+            deck.querySelectorAll('.js-delete-ticket').forEach(el => el.addEventListener('click', () => deleteTicket(el.dataset.ticketId || '')));
         }
 
         // Selection & Bulk Operations
@@ -1582,10 +1637,18 @@
 
             const rawGid = (t.submittedBy && t.submittedBy.gameId) || '';
             if (gidWrapper) {
+                gidWrapper.textContent = '';
                 if (rawGid) {
-                    gidWrapper.innerHTML = `<span onclick="copyGameId('${rawGid}')" style="cursor: pointer; color: var(--accent-cyan); font-family: monospace; font-size: 12px; font-weight: 700; background: rgba(0, 210, 255, 0.1); padding: 2px 6px; border-radius: 4px; border: 1px solid rgba(0, 210, 255, 0.25);" title="Click to copy ID">ID: ${rawGid} <i class="fa-regular fa-copy" style="font-size: 10px;"></i></span>`;
-                } else {
-                    gidWrapper.innerHTML = '';
+                    const span = document.createElement('span');
+                    span.style.cssText = 'cursor: pointer; color: var(--accent-cyan); font-family: monospace; font-size: 12px; font-weight: 700; background: rgba(0, 210, 255, 0.1); padding: 2px 6px; border-radius: 4px; border: 1px solid rgba(0, 210, 255, 0.25);';
+                    span.title = 'Click to copy ID';
+                    span.textContent = `ID: ${rawGid} `;
+                    const icon = document.createElement('i');
+                    icon.className = 'fa-regular fa-copy';
+                    icon.style.fontSize = '10px';
+                    span.appendChild(icon);
+                    span.addEventListener('click', () => copyGameId(rawGid));
+                    gidWrapper.appendChild(span);
                 }
             }
 
@@ -1616,14 +1679,27 @@
 
             // Actions in Detail Modal
             if (actionBtns) {
-                let btnsHtml = '';
+                actionBtns.textContent = '';
                 if (st !== 'resolved') {
-                    btnsHtml += `<button onclick="closeTicketMessageDetailModal(); openResolveModal('${ticketId}', '${(t.title||'').replace(/'/g, "\\'")}')" style="background: rgba(63, 185, 80, 0.18); color: #3fb950; border: 1px solid rgba(63, 185, 80, 0.4); padding: 7px 14px; border-radius: 7px; font-size: 12.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">✓ Resolve Ticket</button>`;
+                    const resBtn = document.createElement('button');
+                    resBtn.style.cssText = 'background: rgba(63, 185, 80, 0.18); color: #3fb950; border: 1px solid rgba(63, 185, 80, 0.4); padding: 7px 14px; border-radius: 7px; font-size: 12.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;';
+                    resBtn.textContent = '✓ Resolve Ticket';
+                    resBtn.addEventListener('click', () => {
+                        closeTicketMessageDetailModal();
+                        openResolveModal(ticketId, t.title || '');
+                    });
+                    actionBtns.appendChild(resBtn);
                 }
                 if (st === 'pending' || st === 'open' || st === 'new') {
-                    btnsHtml += `<button onclick="updateTicketStatus('${ticketId}', 'in-progress'); closeTicketMessageDetailModal();" style="background: rgba(88, 166, 255, 0.18); color: #58a6ff; border: 1px solid rgba(88, 166, 255, 0.4); padding: 7px 14px; border-radius: 7px; font-size: 12.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">⚡ In-Progress</button>`;
+                    const progBtn = document.createElement('button');
+                    progBtn.style.cssText = 'background: rgba(88, 166, 255, 0.18); color: #58a6ff; border: 1px solid rgba(88, 166, 255, 0.4); padding: 7px 14px; border-radius: 7px; font-size: 12.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;';
+                    progBtn.textContent = '⚡ In-Progress';
+                    progBtn.addEventListener('click', () => {
+                        updateTicketStatus(ticketId, 'in-progress');
+                        closeTicketMessageDetailModal();
+                    });
+                    actionBtns.appendChild(progBtn);
                 }
-                actionBtns.innerHTML = btnsHtml;
             }
 
             modal.style.display = 'flex';

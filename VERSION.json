@@ -1,6 +1,6 @@
 {
   "name": "BDC Ecosystem Master Version Registry",
-  "lastUpdated": "2026-12-23T21:00:00-08:00",
+  "lastUpdated": "2026-12-26T02:00:00Z",
   "components": {
     "bdc_central_command_desktop": "1.1.52",
     "daemons": {
@@ -16,9 +16,10 @@
       "cliFile": "Threads_Bridge/threads_bridge_cli_v1.0.59_(terminal).py"
     },
     "bdclive_web_dashboard": {
-      "version": "10.3.6",
+      "version": "10.3.7",
       "repository": "https://github.com/bdclive/BDClive",
       "latestChanges": [
+        "v10.3.7: Fixed stored/DOM XSS sinks in tickets, activity log, tasks, roster, GitHub feed, and audit modal; hardened GitHub Pages deploy allowlist",
         "v10.3.6: Added GateKeeper Pro 3-Key Pool (3,060/day) default cap and per-key status chips in AI Quota inspector modal",
         "v10.3.5: Redesigned Row 3 AI Quota tab with 4 per-project micro-cards and side-by-side inspector modal reading bot_status.ai_projects_status with legacy fallback and PST auto-zeroing",
         "v10.3.4: Added Row 3 AI Quota tab & modal reading bot_status.ai_vision_status, plus clear Today daily egress tracking in Firebase Quotas tab and modal",

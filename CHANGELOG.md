@@ -1,3 +1,11 @@
+## [10.3.7] - 2026-12-26
+- Escaped untrusted fields across tickets, roster, and feeds.
+- Replaced all interpolated inline onclick handlers with safe listeners.
+- Hardened toast helpers against HTML script injection.
+- Added safe URL scheme validation on repository links.
+- Staged public-only assets inside GitHub Pages deploy workflow.
+- Synced New.html and web dashboard cache to v10.3.7.
+
 ## [10.3.6] - 2026-12-24
 - Updated GateKeeper default pool cap to 3,060 daily calls.
 - Added per-key status chips inside AI Quota inspector modal.
